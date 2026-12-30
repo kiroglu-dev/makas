@@ -18,7 +18,7 @@
   <header>
     <h1>Makas</h1><div class="keys"><span><kbd class="g">A</kbd> Seç</span><span><kbd class="g">B</kbd> Geri</span><span class="rs"><kbd class="g">RS</kbd> Aracı çevir</span></div>
     <nav id="tabs" class="glass" aria-label="Bölümler"><kbd class="g">LB</kbd><i id="blob"></i>
-      <button data-tab="rest">Mola</button><button data-tab="gar">Garaj</button><button data-tab="mode">Modlar</button><button data-tab="tune">Atölye</button><button data-tab="set">Ayarlar</button><kbd class="g">RB</kbd></nav>
+      <button data-tab="rest">Mola</button><button data-tab="gar">Garaj</button><button data-tab="mode">Modlar</button><button data-tab="mp" id="mpTab">Birlikte</button><button data-tab="tune">Atölye</button><button data-tab="set">Ayarlar</button><kbd class="g">RB</kbd></nav>
     <button id="btnQuit" class="ghost">Çıkış</button>
   </header>
 
@@ -50,17 +50,38 @@
     <div class="glass col" id="setB"></div>
   </section>
 
+  <section class="pane" data-pane="mp" id="mp">
+    <div class="glass col" id="mpA">
+      <div class="out"><h2>Birlikte oyna</h2><p class="note">Aynı ağdaki bilgisayarlar birlikte sürer. Biriniz oda kurar, diğerleri katılır.</p>
+        <label class="fld"><span>Adın</span><input id="mpN" maxlength="16" autocomplete="off" spellcheck="false" data-f="ad"></label>
+        <h3>Ağdaki odalar</h3><ul id="mpR"></ul>
+        <form id="mpAsk" data-s="pw" hidden><label class="fld"><span>Odanın şifresi</span><input id="mpPw" type="password" maxlength="24" autocomplete="off"></label><div class="pack"><button type="submit">Katıl</button><button type="button" data-a="nopw">Vazgeç</button></div></form>
+        <form class="line" data-s="addr"><input id="mpAd" placeholder="Oda kodu ya da adres" aria-label="Oda kodu ya da adres" maxlength="21" autocomplete="off" spellcheck="false"><button type="submit">Katıl</button></form>
+        <p id="mpErr" role="alert" hidden></p></div>
+      <div class="inn"><header><h2 id="mpRoom"></h2><div><span>Oda kodu</span><b id="mpCode"></b></div></header><p class="note" id="mpInfo"></p><div id="mpWall" role="alert" hidden></div>
+        <ul id="mpP"></ul><div id="mpLog" aria-live="polite"></div><div class="pack" id="mpQ" role="group" aria-label="Hazır mesajlar"></div>
+        <form class="line" data-s="send"><input id="mpT" placeholder="Mesaj yaz" aria-label="Mesaj" maxlength="140" autocomplete="off"><button type="submit">Gönder</button></form></div>
+    </div>
+    <div class="glass col" id="mpS">
+      <h2 id="mpSh"></h2><div class="roll"><div class="out two"><label class="fld"><span>Oda adı</span><input id="mpRn" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Adın odası"></label><label class="fld"><span>Şifre (istersen)</span><input id="mpRp" maxlength="24" autocomplete="off" spellcheck="false"></label></div>
+      <h3>Mod</h3><div id="mpM" role="group" aria-label="Mod"></div><div id="mpZw"><h3>Harita</h3><div id="mpZ" class="pack" role="group" aria-label="Harita"></div></div><h3>Hava</h3><div id="mpW" class="wx" role="group" aria-label="Hava"></div><ul id="mpL" class="rows"></ul></div>
+      <div class="out"><button class="go" id="mpGoH" data-a="host">Odayı kur</button></div><div class="inn" id="mpF"></div>
+    </div>
+  </section>
+
   <section class="pane" data-pane="rest">
-    <div class="glass col card"><h2>Mola</h2><button class="go" id="pGo">Devam et</button><button id="pRe">Baştan başla</button><button id="pMenu">Ana ekran</button>
+    <div class="glass col card"><h2>Mola</h2><button class="go" id="pGo">Devam et</button><button id="pRe">Baştan başla</button><button id="pRoom" hidden>Oda ve oyuncular</button><button id="pMenu">Ana ekran</button>
       <div id="pTraf"><h3>Trafik</h3><div class="seg" id="pTrafS" role="group" aria-label="Trafik"></div></div>
-      <div><h3>Hava</h3><div id="pWx" role="group" aria-label="Hava"></div></div></div>
+      <div id="pHava"><h3>Hava</h3><div id="pWx" role="group" aria-label="Hava"></div></div></div>
   </section>
 </div>
 
 <section id="hud" aria-hidden="true">
+  <div id="tags"></div>
   <div id="score" class="lens"><b id="scoreN">0</b><span id="mult"></span><i id="comboBar"></i></div>
   <div id="zone" class="lens"><b id="zName"></b><span id="zDist"></span></div>
   <dl id="drag" class="lens"><div><dt>Süre</dt><dd id="dgT"></dd></div><div><dt>0–100</dt><dd id="dgA"></dd></div><div><dt>100–200</dt><dd id="dgB"></dd></div><div><dt>400 metre</dt><dd id="dgM"></dd></div></dl>
+  <ol id="mpb" class="lens"></ol>
   <div id="feed"></div>
   <div id="big"></div>
   <div id="dash"><canvas id="tach" width="560" height="400"></canvas></div>
@@ -68,9 +89,10 @@
   <div id="radar">EDS <b id="radarN"></b></div>
   <div id="hint" class="lens"></div>
 </section>
+<div id="mpc" aria-live="polite"></div><ul id="mpq" class="lens" hidden></ul><input id="mpi" hidden maxlength="140" placeholder="Mesaj yaz, Enter ile gönder" aria-label="Mesaj" autocomplete="off">
 <div id="touch"><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="hand">EL</button><button data-k="brake">FREN</button><button data-k="gas">GAZ</button></div>
 
-<section id="over"><div class="glass col card"><h2 id="oTitle"></h2><p id="oScore"></p><dl id="oList"></dl><button class="go" id="oRe">Tekrar dene</button><button id="oMenu">Ana ekran</button></div></section>
+<section id="over"><div class="glass col card"><h2 id="oTitle"></h2><p id="oScore"></p><dl id="oList"></dl><button class="go" id="oRe">Tekrar dene</button><button id="oMenu">Ana ekran</button></div><div class="glass col card" id="overM"><h2 id="mTitle"></h2><table id="mTab"></table><p id="mNote" class="note"></p><button class="go" id="mGo">Tekrar</button><button id="mBack">Odaya dön</button><button id="mOut">Odadan ayrıl</button></div></section>
 <div id="fade"><i></i><i></i><i></i><i></i></div>
 <script type="module" src="/src/main.js"></script>
 </body>

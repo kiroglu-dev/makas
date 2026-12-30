@@ -81,6 +81,21 @@ export class Sound {
       const big = V.kind === 'truck', ds = c.s - pl.s, dd = c.d - pl.d, r = Math.hypot(ds, dd, 1.5), vc = c.opp ? -c.v : c.v, rel = (vc - v) * ds / r, dop = Math.max(0.6, Math.min(1.6, 343 / (343 + rel))), rush = Math.min(1, Math.abs(v - vc) / 45); S(V.src.playbackRate, dop * (0.72 + c.v / (big ? 85 : 80)), 0.04); S(V.nf, (520 + c.v * 14 + rush * 500) * dop * (1 + 1.1 * wetR), 0.04); S(V.ng, 0.22 + 0.5 * rush + 0.45 * wetR * Math.min(1, c.v / 28), 0.05); S(V.far, 9000 / (1 + r * 0.09), 0.05); S(V.g, (big ? 1.5 : 0.85) * (0.35 + 0.65 * rush) * Math.min(1, 3.4 / r) * out, 0.03); S(V.p, Math.max(-0.95, Math.min(0.95, dd / Math.max(2.4, r * 0.7))), 0.03); }
     for (const V of free) { V.car = null; S(V.g, 0, 0.08); }
   }
+  // ---- the engines of the other players: the two nearest are heard, each with its own sound, distance and Doppler shift ----
+  second() {
+    const c = this.ctx, e = new AudioWorkletNode(c, 'engine', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { ...TRAFFIC.petrol.cfg, modes: [] } }), far = this.bq('lowpass', 9000, 0, 0.5), g = this.gain(0), p = c.createStereoPanner(), n = c.createBufferSource(), nf = this.bq('bandpass', 1150, 0, 2.4), ng = this.gain(0), hg = this.gain(0); n.buffer = this.nb; n.loop = true; n.connect(nf).connect(ng).connect(far); n.start(0, Math.random() * 3); this.hornNet([392, 494], hg); hg.connect(far); far.connect(g).connect(p).connect(this.bus); return { e, far, g: g.gain, p: p.pan, ng: ng.gain, hg: hg.gain, id: 0, snd: null, body: null };
+  }
+  wear(V, cfg) { V.snd = cfg; const sr = this.ctx.sampleRate, b = this.ctx.createBuffer(2, Math.floor(sr * 0.11), sr); for (let k = 0; k < 2; k++) b.copyToChannel(bodyIR(sr, cfg, k), k); const n = this.ctx.createConvolver(); n.normalize = false; n.buffer = b; V.e.disconnect(); V.body?.disconnect(); V.body = n; V.e.connect(n).connect(V.far); V.e.port.postMessage({ cfg }); }
+  // l: what Rival.voice() says, pl: {s, d, v} of the listener
+  rivals(l, pl, ins) {
+    if (!this.ready) return; const S = (p, x, t) => this.set(p, x, t), R = (this.rv ??= []), r = (c) => Math.hypot(c.s - pl.s, c.d - pl.d, 1.5), near = l.filter((c) => c.on && c.snd && r(c) < 170).sort((a, b) => r(a) - r(b)).slice(0, 2), free = R.filter((V) => !near.some((c) => c.id === V.id));
+    for (const c of near) {
+      let V = R.find((q) => q.id === c.id); if (!V) { V = free.pop(); if (!V) { if (R.length >= 2) continue; R.push((V = this.second())); } V.id = c.id; } if (V.snd !== c.snd) this.wear(V, c.snd);
+      const q = r(c), rel = (c.v - pl.v) * (c.s - pl.s) / q, dop = Math.max(0.6, Math.min(1.6, 343 / (343 + rel))); V.e.port.postMessage({ r: c.rpm * dop, l: c.lim ? 1 : c.load, b: c.boost, c: c.shift ? 1 : 0, lim: c.lim ? 1 : 0, down: 0, on: 1 }); S(V.far.frequency, 12000 / (1 + q * 0.07), 0.05); S(V.g, 1.05 * Math.min(1, 6.5 / (q + 3)) * (ins ? 0.45 : 1), 0.04); S(V.p, Math.max(-0.9, Math.min(0.9, (c.d - pl.d) / Math.max(3, q * 0.8))), 0.04); S(V.ng, Math.min(1, c.skid) * 1.1, 0.04); S(V.hg, c.horn ? 0.5 : 0, 0.012);
+    }
+    for (const V of free) if (V.id) { V.id = 0; S(V.g, 0, 0.06); S(V.hg, 0, 0.02); V.e.port.postMessage({ on: 0 }); }
+  }
+  beep(go) { this.shot((c, t) => { this.tone(t, go ? 1175 : 587, 0, 0.2, go ? 0.5 : 0.16, 'triangle'); this.tone(t, go ? 2350 : 1174, 0, 0.05, go ? 0.4 : 0.12); }); }
   horn(on) { if (this.ready && on !== this.hornOn) { this.hornOn = on; this.set(this.hornG.gain, on ? 0.30 : 0, 0.012); } }
   shot(build) { if (!this.ready) return; build(this.ctx, this.ctx.currentTime); }
   // short burst of filtered noise

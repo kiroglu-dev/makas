@@ -6,20 +6,20 @@ static class Program {
   static readonly Dictionary<string, byte[]> Files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
   static readonly Dictionary<string, string> Mime = new Dictionary<string, string> { {".html","text/html; charset=utf-8"},{".js","text/javascript; charset=utf-8"},{".css","text/css; charset=utf-8"},{".webp","image/webp"},{".woff2","font/woff2"},{".glb","model/gltf-binary"},{".hdr","application/octet-stream"} };
   static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MakasOyun");
-  static int port;
+  static int port; static readonly OdaServer Oda = new OdaServer(false); // the room server only listens while somebody plays together, see Oda.cs
   [STAThread] static int Main(string[] args) {
     try {
-      ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; Application.EnableVisualStyles(); bool test = Array.IndexOf(args, "--test") >= 0, fresh = Array.IndexOf(args, "--guncellendi") >= 0;
+      ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; Application.EnableVisualStyles(); int secs = 0; foreach (string s in args) if (s == "--test") secs = 20; else if (s.StartsWith("--test=")) int.TryParse(s.Substring(7), out secs); bool test = Oda.Local = secs > 0, fresh = Array.IndexOf(args, "--guncellendi") >= 0;
       Update.Clean(); if (!test && !fresh && Update.Auto && Update.Look(4000) && Update.Window() && Update.Swap()) return 0;
       Load(); HttpListener srv = Listen(out port);
       if (srv == null) { MessageBox.Show("Oyun için boş bir bağlantı noktası bulunamadı. Bilgisayarı yeniden başlatıp tekrar dene.", "Makas"); return 1; }
       Thread t = new Thread(delegate() { while (srv.IsListening) { try { HttpListenerContext c = srv.GetContext(); ThreadPool.QueueUserWorkItem(delegate { Serve(c); }); } catch { } } }); t.IsBackground = true; t.Start();
       string url = "http://localhost:" + port + "/", edge = Edge();
-      if (test) { Thread.Sleep(20000); return 0; }
-      if (edge == null) { Process.Start(url); MessageBox.Show("Oyun tarayıcında açıldı. Oyunu bitirince Tamam'a bas.", "Makas"); return 0; }
-      Process.Start(new ProcessStartInfo(edge, "--app=" + url + " --user-data-dir=\"" + Dir + "\" --start-fullscreen --no-first-run --no-default-browser-check --disable-background-mode --autoplay-policy=no-user-gesture-required --force_high_performance_gpu") { UseShellExecute = false });
+      if (test) { Thread.Sleep(secs * 1000); Oda.Stop(); return 0; }
+      if (edge == null) { Process.Start(url); MessageBox.Show("Oyun tarayıcında açıldı. Oyunu bitirince Tamam'a bas.", "Makas"); Oda.Stop(); return 0; }
+      Process.Start(new ProcessStartInfo(edge, "--app=" + url + " --user-data-dir=\"" + Dir + "\" --start-fullscreen --no-first-run --no-default-browser-check --disable-background-mode --autoplay-policy=no-user-gesture-required --force_high_performance_gpu --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --disable-features=CalculateNativeWinOcclusion") { UseShellExecute = false });
       Thread.Sleep(6000); while (Open(Dir)) Thread.Sleep(1500);
-      srv.Stop(); if (Update.Ready) Update.Swap(); return 0;
+      Oda.Stop(); srv.Stop(); if (Update.Ready) Update.Swap(); return 0;
     } catch (Exception e) { MessageBox.Show("Oyun açılamadı: " + e.Message, "Makas"); return 1; }
   }
   static void Load() {
@@ -33,8 +33,26 @@ static class Program {
   // the settings page of the game talks to the updater here; other web pages are turned away
   static void Api(HttpListenerContext c, string what) {
     bool error = false, post = c.Request.HttpMethod == "POST"; string from = c.Request.Headers["Origin"]; if ((post && from != "http://localhost:" + port) || (what != "surum" && !post)) { c.Response.StatusCode = 403; c.Response.Close(); return; }
+    if (what.StartsWith("oda-")) { Rooms(c, what.Substring(4)); return; }
     if (what == "denetle") error = !Update.Look(8000) && Update.Failed; else if (what == "kur") error = !Update.Download(null); else if (what == "oto-acik") Update.Auto = true; else if (what == "oto-kapali") Update.Auto = false;
     byte[] b = Encoding.UTF8.GetBytes("{\"version\":\"" + Update.Mine.ToString(3) + "\",\"next\":\"" + (Update.Next == null ? "" : Update.Next.ToString(3)) + "\",\"auto\":" + (Update.Auto ? "true" : "false") + ",\"ready\":" + (Update.Ready ? "true" : "false") + ",\"error\":" + (error ? "true" : "false") + "}");
+    Json_(c, b);
+  }
+  // playing together: ac opens the door of this computer, ara looks for rooms in the network, duvar asks what the Windows firewall does with us
+  static void Rooms(HttpListenerContext c, string what) {
+    Dictionary<string, object> o = new Dictionary<string, object>();
+    if (what == "ac") { o["ok"] = Oda.Start(5230, 10); o["port"] = Oda.Port; o["ip"] = OdaServer.Mine(); } else if (what == "ara") { try { o["odalar"] = OdaServer.Look(900); } catch (Exception) { o["odalar"] = new List<object>(); } }
+    else if (what == "duvar") o["duvar"] = Oda.Local ? "izinli" : Wall(); else if (what == "izin") { try { Process.Start("control.exe", "/name Microsoft.WindowsFirewall /page pageConfigureApps"); o["ok"] = true; } catch { o["ok"] = false; } } else { c.Response.StatusCode = 404; c.Response.Close(); return; }
+    Json_(c, Encoding.UTF8.GetBytes(Json.Write(o)));
+  }
+  static object Get(object o, string k, params object[] a) { return o.GetType().InvokeMember(k, BindingFlags.GetProperty, null, o, a); }
+  // only looks: kapali (no firewall), izinli, engelli, sorulmadi (Windows has not asked yet), bilinmiyor
+  static string Wall() {
+    try { object p = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2")); int now = Convert.ToInt32(Get(p, "CurrentProfileTypes")); bool any = false; foreach (int k in new[] { 1, 2, 4 }) if ((now & k) != 0 && Convert.ToBoolean(Get(p, "FirewallEnabled", k))) any = true; if (!any) return "kapali"; string r = "sorulmadi", me = Assembly.GetExecutingAssembly().Location;
+      foreach (object q in (System.Collections.IEnumerable)Get(p, "Rules")) { string a = Get(q, "ApplicationName") as string; if (a == null || !string.Equals(Environment.ExpandEnvironmentVariables(a), me, StringComparison.OrdinalIgnoreCase) || Convert.ToInt32(Get(q, "Direction")) != 1 || !Convert.ToBoolean(Get(q, "Enabled")) || (Convert.ToInt32(Get(q, "Profiles")) & now) == 0) continue; int proto = Convert.ToInt32(Get(q, "Protocol")); if (proto != 6 && proto != 256) continue; if (Convert.ToInt32(Get(q, "Action")) == 0) return "engelli"; r = "izinli"; } return r;
+    } catch { return "bilinmiyor"; }
+  }
+  static void Json_(HttpListenerContext c, byte[] b) {
     c.Response.ContentType = "application/json; charset=utf-8"; c.Response.Headers["Cache-Control"] = "no-store"; c.Response.ContentLength64 = b.Length; c.Response.OutputStream.Write(b, 0, b.Length); c.Response.Close();
   }
   static string Edge() { foreach (Environment.SpecialFolder f in new[] { Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.LocalApplicationData }) { string p = Path.Combine(Environment.GetFolderPath(f), "Microsoft\\Edge\\Application\\msedge.exe"); if (File.Exists(p)) return p; } return null; }

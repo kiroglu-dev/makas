@@ -12,6 +12,8 @@ export const TYPES = {
   a3: { w: 1.5, v: [27, 38], fast: 1 }, civic: { w: 1.7, v: [26, 36], fast: 1 }, crv: { w: 1.3, v: [25, 34], fast: 1 }, tesla: { w: 1.2, v: [28, 38], fast: 1 }, rs6: { w: 0.3, v: [32, 42], fast: 1 }, m3e30: { w: 0.35, v: [25, 33], fast: 1 }, w190: { w: 0.35, v: [25, 32], fast: 1 },
   sprinter: { w: 0.9, v: [24, 31], fast: 0 }, kamaz: { w: 0.35, v: [22, 26], fast: 0 }, truck: { w: 1.0, v: [21, 25], fast: 0 },
 };
+export const KINDS = Object.keys(TYPES);
+const VANC = ['#f0f0ee', '#f0f0ee', '#e8e8e4', '#9a9da0', '#1a1c20'], colours = (k) => (k === 'truck' ? TRUCKC : k === 'sprinter' ? VANC : COL);
 const LIGHTS = { sprinter: { head: [[-0.82, 0.86, -3.05], [0.82, 0.86, -3.05]] }, kamaz: { head: [[-1.05, 0.75, -6.1], [0.95, 0.75, -6.1]], tail: [[-1.15, 1.2, 6.15], [1.05, 1.2, 6.15]] }, crv: { tail: [[-0.78, 1.05, 2.18], [0.78, 1.05, 2.18]] } };
 
 function truckGeo() { // tractor + curtain-side semi trailer, lofted from rounded rings
@@ -45,7 +47,7 @@ const matFor = (key, multi) => patch(new THREE.MeshStandardMaterial({ roughness:
 });
 
 export class Traffic {
-  constructor(scene) { this.scene = scene; this.cars = []; this.opp = []; this.sets = {}; this.g = new THREE.Group(); scene.add(this.g); this.t = 0; this.density = 1; this.maxOwn = 26; this.maxOpp = 14; this.lod = [26, 70]; this.keys = Object.keys(TYPES); }
+  constructor(scene) { this.scene = scene; this.cars = []; this.opp = []; this.sets = {}; this.g = new THREE.Group(); scene.add(this.g); this.t = 0; this.density = 1; this.maxOwn = 26; this.maxOpp = 14; this.lod = [26, 70]; this.keys = KINDS; this.seq = 1; this.follow = false; }
   async load() {
     const G = {}; await Promise.all(['ta', 'tb', 'tc'].map(async (f) => { const g = await gltf.loadAsync(`cars/${f}.glb`); g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isMesh) { let n = o; while (n && !/_L\d$/.test(n.name)) n = n.parent; G[n.name] = bakeGeo(o.geometry, o.matrixWorld); } }); })); const t = truckGeo(); G.truck_L0 = G.truck_L1 = G.truck_L2 = t;
     const CAP = 20, ST = 28, pool = (this.pool = new THREE.InstancedInterleavedBuffer(new Float32Array(this.keys.length * 3 * CAP * ST), ST)); pool.setUsage(THREE.DynamicDrawUsage); let slot = 0; // one shared buffer: a single upload per frame for the whole traffic
@@ -54,37 +56,61 @@ export class Traffic {
   half(k) { const s = META.traffic[k].size; return [s[0] / 2 - (k === 'truck' ? 0.02 : 0.09), s[2] / 2 - 0.05]; }
   lightsOf(k) { const m = META.traffic[k], f = LIGHTS[k] || {}; return { head: m.head?.[0] ? m.head : f.head, tail: m.tail?.[0] ? m.tail : f.tail }; }
   pick(slow) { let tot = 0; for (const k of this.keys) tot += TYPES[k].fast || slow ? TYPES[k].w * (slow && !TYPES[k].fast ? 2.4 : 1) : 0; let r = Math.random() * tot; for (const k of this.keys) { const q = TYPES[k].fast || slow ? TYPES[k].w * (slow && !TYPES[k].fast ? 2.4 : 1) : 0; if ((r -= q) <= 0 && q) return k; } return 'civic'; }
-  make(s, lane, opp) { const slow = lane >= 2, k = this.pick(slow), T = TYPES[k]; const base = T.v[0] + Math.random() * (T.v[1] - T.v[0]) + (slow ? -2 : 2.5), sp = opp && this.narrow ? 13 : base * (this.pace ?? 1); const c = new THREE.Color((k === 'truck' ? TRUCKC : k === 'sprinter' ? ['#f0f0ee', '#f0f0ee', '#e8e8e4', '#9a9da0', '#1a1c20'] : COL)[(Math.random() * (k === 'truck' ? 6 : k === 'sprinter' ? 5 : COL.length)) | 0]); const h = this.half(k); return { k, s, lane, d: opp ? (this.narrow ? LANES[1] : mir(LANES[lane])) : LANES[lane], v: sp, v0: sp, a: 0, hw: h[0], hl: h[1], col: [c.r, c.g, c.b], brake: 0, ind: 0, indT: 0, spin: 0, psi: 0, vd: 0, w: 0, free: 0, opp, flash: 0, seen: false, nerv: Math.random(), lcT: 3 + Math.random() * 12, tgt: lane, side: 0, wob: Math.random() * 9, L: this.lightsOf(k) }; }
-  reset(s, menu = false) { this.cars = []; this.opp = []; this.menu = menu; if (this.off) return; this.fill(s, true, menu ? 40 : 95); }
+  make(s, lane, opp) { const slow = lane >= 2, k = this.pick(slow), T = TYPES[k]; const base = T.v[0] + Math.random() * (T.v[1] - T.v[0]) + (slow ? -2 : 2.5), sp = opp && this.narrow ? 13 : base * (this.pace ?? 1); const ci = (Math.random() * colours(k).length) | 0, c = new THREE.Color(colours(k)[ci]); const h = this.half(k); this.seq = (this.seq + 1) & 65535; return { n: this.seq, ci, k, s, lane, d: opp ? (this.narrow ? LANES[1] : mir(LANES[lane])) : LANES[lane], v: sp, v0: sp, a: 0, hw: h[0], hl: h[1], col: [c.r, c.g, c.b], brake: 0, ind: 0, indT: 0, spin: 0, psi: 0, vd: 0, w: 0, free: 0, opp, flash: 0, seen: false, nerv: Math.random(), lcT: 3 + Math.random() * 12, tgt: lane, side: 0, wob: Math.random() * 9, L: this.lightsOf(k) }; }
+  reset(s, menu = false) { this.cars = []; this.opp = []; this.menu = menu; this.others = null; if (this.off || this.follow) return; this.fill(s, true, menu ? 40 : 95); }
   fill(s, init = false, from = 95) {
-    const mn = this.menu, far = 620, nr = this.narrow, want = Math.round(this.maxOwn * this.density * (mn ? 0.4 : nr ? 0.3 : 1)); let tries = 0; while (this.cars.length < want && tries++ < (init ? 400 : 6)) { const q = mn && !init ? s - 125 : init ? s + from + Math.random() * (far - from) : s + far * (0.86 + Math.random() * 0.3), lane = nr ? 2 : (Math.random() * (mn ? 2 : 4)) | 0; if (!this.cars.some((c) => c.tgt === lane && Math.abs(c.s - q) < c.hl + 14 + (init ? 6 : 9)) && !this.wall(q)) this.cars.push(this.make(q, lane, false)); }
-    tries = 0; while (this.opp.length < (nr ? 7 * this.density : this.maxOpp) && tries++ < (init ? 300 : 4)) { const q = init ? s - 60 + Math.random() * 760 : s + 700 + Math.random() * 120, lane = nr ? 1 : (Math.random() * 4) | 0; if (!this.opp.some((c) => c.lane === lane && Math.abs(c.s - q) < c.hl + (nr ? 48 : 26))) this.opp.push(this.make(q, lane, true)); }
+    const mn = this.menu, far = 620, nr = this.narrow, want = Math.round(this.maxOwn * this.density * (mn ? 0.4 : nr ? 0.3 : 1)), oth = this.others; let tries = 0, have = oth ? this.cars.filter((c) => c.s > s - 130 && c.s < s + 900).length : this.cars.length; const seen = (q, back, front) => !!oth && oth.some((p) => p.s !== s && q > p.s - back && q < p.s + front); while (have < want && tries++ < (init ? 400 : 6)) { const q = mn && !init ? s - 125 : init ? s + from + Math.random() * (far - from) : s + far * (0.86 + Math.random() * 0.3), lane = nr ? 2 : (Math.random() * (mn ? 2 : 4)) | 0; if (!this.cars.some((c) => c.tgt === lane && Math.abs(c.s - q) < c.hl + 14 + (init ? 6 : 9)) && !this.wall(q) && !seen(q, 110, init ? 95 : 430)) { this.cars.push(this.make(q, lane, false)); have++; } }
+    tries = 0; have = oth ? this.opp.filter((c) => c.s > s - 90 && c.s < s + 830).length : this.opp.length; while (have < (nr ? 7 * this.density : this.maxOpp) && tries++ < (init ? 300 : 4)) { const q = init ? s - 60 + Math.random() * 760 : s + 700 + Math.random() * 120, lane = nr ? 1 : (Math.random() * 4) | 0; if (!this.opp.some((c) => c.lane === lane && Math.abs(c.s - q) < c.hl + (nr ? 48 : 26)) && !(init ? nr && seen(q, 60, 60) : seen(q, 80, 430))) { this.opp.push(this.make(q, lane, true)); have++; } }
   }
   // avoid spawning four cars abreast: there must always be a way through
   wall(q) { const near = this.cars.filter((c) => Math.abs(c.s - q) < c.hl + 11); return new Set(near.map((c) => c.tgt)).size >= 3; }
-  update(dt, pl) { // pl: {s, d, v, hw, hl, flash, horn}
-    if (this.off) { this.cars.length = this.opp.length = 0; return; }
+  // pl: {s, d, v, hw, hl, flash, ghost}; others: the same for everybody else on the road, when playing together
+  update(dt, pl, others = null) {
+    if (this.off) { this.cars.length = this.opp.length = 0; return; } if (this.follow) return this.trail(dt); this.others = others?.length ? [pl, ...others] : null; const all = this.others ?? [pl], real = this.others ? all.filter((p) => !p.ghost) : all;
     this.t += dt; const cs = this.cars; cs.sort((a, b) => a.s - b.s);
     for (let i = 0; i < cs.length; i++) {
       const c = cs[i]; if (c.free > 0) { // knocked loose by a hit
         c.free -= dt; const f = Math.exp(-dt * 0.9); c.v *= f; c.vd *= Math.exp(-dt * 1.6); c.w *= Math.exp(-dt * 1.1); c.psi += c.w * dt; c.d += c.vd * dt; c.s += c.v * dt; c.brake = 1; c.spin -= c.v / 0.34 * dt; const lim = this.narrow ? [-4.4 + c.hw, 4.4 - c.hw] : [-8.3 + c.hw, 9.7 - c.hw]; if (c.d < lim[0]) { c.d = lim[0]; c.vd = Math.abs(c.vd) * 0.3; } if (c.d > lim[1]) { c.d = lim[1]; c.vd = -Math.abs(c.vd) * 0.3; } if (c.free <= 0) c.free = c.v > 2 ? 0.5 : 1e9; continue; }
       let gap = 1e9, vl = c.v0; const see = (o, os, ohl, od, ohw, ov) => { const g = os - c.s - ohl - c.hl; if (os > c.s && g < gap && Math.abs(od - c.d) < ohw + c.hw + 0.25) { gap = Math.max(0.5, g); vl = ov; } };
-      for (let j = i + 1; j < cs.length && cs[j].s < c.s + 160; j++) { const o = cs[j]; see(o, o.s, o.hl, o.d, o.hw, o.v); if (o.tgt === c.tgt && Math.abs(o.d - c.d) > 1) { const g = o.s - c.s - o.hl - c.hl; if (g < gap && g > -2) { gap = Math.max(1, g); vl = o.v; } } } see(pl, pl.s, pl.hl, pl.d, pl.hw, pl.v);
+      for (let j = i + 1; j < cs.length && cs[j].s < c.s + 160; j++) { const o = cs[j]; see(o, o.s, o.hl, o.d, o.hw, o.v); if (o.tgt === c.tgt && Math.abs(o.d - c.d) > 1) { const g = o.s - c.s - o.hl - c.hl; if (g < gap && g > -2) { gap = Math.max(1, g); vl = o.v; } } } for (const p of real) see(p, p.s, p.hl, p.d, p.hw, p.v);
       const Tm = 1.15 + c.nerv * 0.5, sst = 3 + Math.max(0, c.v * Tm + c.v * (c.v - vl) / (2 * Math.sqrt(1.4 * 2.6))); let a = 1.4 * (1 - (c.v / c.v0) ** 4 - (gap < 200 ? (sst / gap) ** 2 : 0)); a = Math.max(-8, a); c.a += (a - c.a) * Math.min(1, dt * 6); c.v = Math.max(0, c.v + c.a * dt); c.s += c.v * dt; const wantB = c.a < -0.9 ? 1 : c.a > -0.4 ? 0 : c.brake; c.brake = wantB; c.spin = (c.spin - c.v / 0.34 * dt) % 6.28318;
       // lane changes
       const settled = Math.abs(c.d - LANES[c.tgt]) < 0.15; c.flash = Math.max(0, c.flash - dt); c.lcT -= dt; const slowTruck = !TYPES[c.k].fast;
       if (settled) { c.lane = c.tgt; if (c.indT <= 0) c.ind = 0; }
-      const behind = c.s - pl.s, same = Math.abs(pl.d - c.d) < 1.6; if (pl.flash && same && behind > 6 && behind < 110 && !slowTruck && c.nerv < 0.8) c.yield_ = 1.0; c.yield_ = Math.max(0, (c.yield_ || 0) - dt);
-      if (settled && c.ind === 0 && (c.lcT <= 0 || (c.yield_ && c.yield_ < 0.7))) { const block = gap < 45 && vl < c.v0 - 2; const opts = c.yield_ ? [1, -1] : block ? [-1, 1] : c.lane < 2 && Math.random() < 0.4 ? [1] : []; c.lcT = 4 + Math.random() * 10; for (const o of opts) { const L = c.lane + o; if (this.narrow || L < (slowTruck ? 2 : 0) || L > (this.menu ? 1 : 3)) continue; if (this.clear(c, L, pl)) { c.ind = o; c.indT = 1.25 + Math.random() * 0.5; c.want = L; break; } } }
-      if (c.ind && settled && c.indT > 0) { c.indT -= dt; if (c.indT <= 0) { if (this.clear(c, c.want, pl)) { c.tgt = c.want; c.indT = -1; } else c.ind = 0; } }
+      if (!slowTruck && c.nerv < 0.8) for (const p of real) { const behind = c.s - p.s; if (p.flash && Math.abs(p.d - c.d) < 1.6 && behind > 6 && behind < 110) c.yield_ = 1.0; } c.yield_ = Math.max(0, (c.yield_ || 0) - dt);
+      if (settled && c.ind === 0 && (c.lcT <= 0 || (c.yield_ && c.yield_ < 0.7))) { const block = gap < 45 && vl < c.v0 - 2; const opts = c.yield_ ? [1, -1] : block ? [-1, 1] : c.lane < 2 && Math.random() < 0.4 ? [1] : []; c.lcT = 4 + Math.random() * 10; for (const o of opts) { const L = c.lane + o; if (this.narrow || L < (slowTruck ? 2 : 0) || L > (this.menu ? 1 : 3)) continue; if (this.clear(c, L, real)) { c.ind = o; c.indT = 1.25 + Math.random() * 0.5; c.want = L; break; } } }
+      if (c.ind && settled && c.indT > 0) { c.indT -= dt; if (c.indT <= 0) { if (this.clear(c, c.want, real)) { c.tgt = c.want; c.indT = -1; } else c.ind = 0; } }
       const dd = LANES[c.tgt] + Math.sin(this.t * 0.35 + c.wob) * 0.14 - c.d, vmax = slowTruck ? 0.95 : 1.35; const td = Math.max(-vmax, Math.min(vmax, dd * 0.95)); c.vd += (td - c.vd) * Math.min(1, dt * 2.2); c.d += c.vd * dt; c.psi = Math.atan2(c.vd, Math.max(8, c.v));
       // drivers get nervous when somebody dives past
       if (c.fear > 0) { c.fear -= dt; c.d += Math.sin(c.fear * 9) * 0.25 * dt * c.fearDir; }
     }
     for (const c of this.opp) { c.s -= c.v * dt; c.spin = (c.spin - c.v / 0.34 * dt) % 6.28318; }
-    this.cars = cs.filter((c) => c.s > pl.s - 130 && c.s < pl.s + 900); this.opp = this.opp.filter((c) => c.s > pl.s - 90); this.fill(pl.s);
+    this.cars = cs.filter((c) => all.some((p) => c.s > p.s - 130 && c.s < p.s + 900)); this.opp = this.opp.filter((c) => all.some((p) => c.s > p.s - 90 && c.s < p.s + 1000)); for (const p of all) this.fill(p.s);
   }
-  clear(c, L, pl) { const d = LANES[L]; for (const o of this.cars) { if (o === c) continue; if (Math.abs(o.d - d) < o.hw + c.hw + 0.5 || o.tgt === L) { const g = o.s - c.s; if (g > 0 ? g < o.hl + c.hl + 9 + Math.max(0, c.v - o.v) * 2 : -g < o.hl + c.hl + 7 + Math.max(0, o.v - c.v) * 3) return false; } } const g = c.s - pl.s; if (Math.abs(pl.d - d) < 3 && g > -14 && g < 12 + Math.max(0, pl.v - c.v) * (c.nerv > 0.9 ? 1.3 : 2.4)) return false; return true; }
+  // ---- playing together: somebody else drives the traffic, here it only moves on between two pictures of it -----------------
+  trail(dt) {
+    this.t += dt; const k = 1 - Math.exp(-dt * 7); for (const l of [this.cars, this.opp]) for (const c of l) {
+      c.age = (c.age ?? 0) + dt; if (c.age > 2.5) { c.v *= Math.exp(-dt); c.vd = 0; }
+      if (c.free > 0) { c.free -= dt; c.v *= Math.exp(-dt * 0.9); c.vd *= Math.exp(-dt * 1.6); c.w *= Math.exp(-dt * 1.1); c.psi += c.w * dt; const lim = this.narrow ? 4.4 : 0; c.d = Math.min((lim || 9.7) - c.hw, Math.max(-(lim || 8.3) + c.hw, c.d + c.vd * dt)); c.s += c.v * dt; if (c.free <= 0) c.free = 0.5; }
+      else { if (!c.opp && c.age < 0.5) c.v = Math.max(0, c.v + c.a * dt); c.s += (c.opp && !c.hit ? -c.v : c.v) * dt; if (c.age < 0.5) c.d += (c.vd || 0) * dt; }
+      c.spin = (c.spin - c.v / 0.34 * dt) % 6.28318; if (c.es || c.ed || c.ep) { const a = c.es * k, b = c.ed * k, e = c.ep * k; c.s += a; c.es -= a; c.d += b; c.ed -= b; c.psi += e; c.ep -= e; }
+    }
+  }
+  // moves a car from the wire on by `age` seconds
+  static later(o, age) { if (o.free > 0) { o.s += o.v * (1 - Math.exp(-0.9 * age)) / 0.9; o.d += o.vd * age; o.psi += o.w * age; } else { o.s += (o.opp && !o.hit ? -o.v : o.v + 0.5 * o.a * age) * age; o.d += o.vd * age; } return o; }
+  born(o) { const h = this.half(o.k), c = new THREE.Color(colours(o.k)[o.ci] ?? '#8d9196'); return { ...o, lane: o.tgt, v0: o.v, hw: h[0], hl: h[1], col: [c.r, c.g, c.b], indT: 0, spin: 0, flash: 0, seen: false, nerv: Math.random(), lcT: 3 + Math.random() * 12, side: 0, wob: Math.random() * 9, L: this.lightsOf(o.k), es: 0, ed: 0, ep: 0, age: 0 }; }
+  // a new picture of the traffic, `age` seconds old. Cars this player has just hit keep their own movement until the news is around
+  take(list, age, now) {
+    const old = new Map(); for (const l of [this.cars, this.opp]) for (const c of l) old.set(c.n, c); this.cars = []; this.opp = [];
+    for (const o of list) { Traffic.later(o, age); let c = old.get(o.n); if (c && c.k === o.k) { if (!(c.mine > now && !(o.free > 0))) { const ds = o.s - c.s, dd = o.d - c.d, dp = o.psi - c.psi - 6.28318 * Math.round((o.psi - c.psi) / 6.28318); c.mine = 0; const { s, d, psi } = c; Object.assign(c, o, { s, d, psi, age: 0, es: ds, ed: dd, ep: dp }); if (Math.abs(ds) > 25 || Math.abs(dd) > 4) { c.s = o.s; c.d = o.d; c.psi = o.psi; c.es = c.ed = c.ep = 0; c.rel = undefined; } } } else c = this.born(o); (c.opp && !c.hit ? this.opp : this.cars).push(c); }
+  }
+  // this player takes over the traffic of somebody who left
+  adopt() { let top = 0; for (const l of [this.cars, this.opp]) for (const c of l) { top = Math.max(top, c.n); const T = TYPES[c.k]; c.v0 = c.opp ? c.v : Math.max(c.v, (T.v[0] + Math.random() * (T.v[1] - T.v[0])) * (this.pace ?? 1)); c.lane = c.tgt; c.want = c.tgt; c.ind = 0; c.indT = 0; c.es = c.ed = c.ep = 0; } this.seq = top; this.follow = false; }
+  // somebody else hit a car of the traffic driven here
+  struck(o, age) { let c = this.cars.find((q) => q.n === o.n); if (!c && (c = this.opp.find((q) => q.n === o.n))) { if (!o.hit) return; this.opp = this.opp.filter((q) => q !== c); this.cars.push(c); } if (!c) return; Traffic.later(o, age); Object.assign(c, { s: o.s, d: o.d, psi: o.psi, v: o.v, vd: o.vd, w: o.w, free: Math.max(c.free > 0 ? c.free : 0, o.free), hit: o.hit }); }
+  // the road was wound back by some rounds
+  wind(ds) { for (const l of [this.cars, this.opp]) for (const c of l) c.s += ds; }
+  clear(c, L, all) { const d = LANES[L]; for (const o of this.cars) { if (o === c) continue; if (Math.abs(o.d - d) < o.hw + c.hw + 0.5 || o.tgt === L) { const g = o.s - c.s; if (g > 0 ? g < o.hl + c.hl + 9 + Math.max(0, c.v - o.v) * 2 : -g < o.hl + c.hl + 7 + Math.max(0, o.v - c.v) * 3) return false; } } for (const pl of all) { const g = c.s - pl.s; if (Math.abs(pl.d - d) < 3 && g > -14 && g < 12 + Math.max(0, pl.v - c.v) * (c.nerv > 0.9 ? 1.3 : 2.4)) return false; } return true; }
   render(camPos, camS, night, glow, decal) {
     for (const k in this.sets) for (const l of this.sets[k]) l.n = 0; const M = (this.m4 ??= new THREE.Matrix4()), q = (this.q ??= new THREE.Quaternion()), e = (this.e ??= new THREE.Euler(0, 0, 0, 'YXZ')), v = (this.v ??= new THREE.Vector3()), one = (this.one ??= new THREE.Vector3(1, 1, 1)); const blink = this.t % 0.72 < 0.4 ? 1 : 0;
     const all = this.all ??= []; all.length = 0; for (const c of this.cars) all.push(c); for (const c of this.opp) all.push(c);

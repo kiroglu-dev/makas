@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { patch, keepAlpha } from './env.js';
+import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
+import { patch as paintOver, keepAlpha } from './env.js';
 import META from './meta.json';
 import { carById } from './cars.js';
 
@@ -12,23 +13,31 @@ export function bakeGeo(g, mtx) {
   const o = new THREE.BufferGeometry(); for (const k in g.attributes) if (k !== 'position') o.setAttribute(k, g.attributes[k]); o.setAttribute('position', new THREE.BufferAttribute(a, 3)); o.setIndex(g.index); o.computeBoundingSphere(); return o;
 }
 const FALL = { m5: { head: [[-0.72, 0.68, -2.15], [0.72, 0.68, -2.15]], tail: [[-0.74, 0.88, 2.26], [0.74, 0.88, 2.26]] }, m720s: { head: [[-0.72, 0.6, -1.95], [0.72, 0.6, -1.95]] } };
-const cache = new Map();
+const shared = new Map();
+// vehicles of the other players: marked as traffic for the upscaler, can turn see-through, and get simpler with the distance
+const FADE = 'if(uGhost>.01&&fract(52.9829189*fract(dot(gl_FragCoord.xy+uTaaF*5.588238,vec2(.06711056,.00583715))))<uGhost) discard;';
+const LODS = [[0.5, 0.0015], [0.16, 0.009], [0.035, 0.045]]; // share of the triangles, allowed error in metres
 // rear number plates: height of the middle, and whether a blank plate of the model has to be covered
 const PLATE = { m3e30: [0.63], m3e46: [0.81], m3gt2: [0.76], m5e60: [0.82, 1], m5: [0.8], m4: [0.78], m4adro: [0.76, 1], m5g90: [0.79], m3cs: [0.79], w190: [0.7], amggt63: [0.56], r8: [0.655, 1], rs6: [0.76], rsetron: [0.745], gt3rs: [0.53], f458: [0.63], aventador: [0.42], m720s: [0.5], c110: [0.395, 1], gtr: [0.59], rx7: [0.48], lc500: [0.47], camaro: [0.65, 1], c8: [0.665, 1], ghost: [0.8] };
-let plateMat = null;
-function plate(body, y, big) {
-  if (!plateMat) {
+let plateTex = null, plateMat = null;
+function plateMats(patch) {
+  if (!plateTex) {
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1040; c.height = 224; g.fillStyle = '#e9eae6'; g.fillRect(0, 0, 1040, 224); g.strokeStyle = '#111'; g.lineWidth = 9; g.beginPath(); g.roundRect(9, 9, 1022, 206, 20); g.stroke(); g.fillStyle = '#0a3a9a'; g.beginPath(); g.roundRect(14, 14, 98, 196, [15, 0, 0, 15]); g.fill(); g.fillStyle = '#fff'; g.font = '700 54px Arial'; g.textAlign = 'center'; g.fillText('TR', 63, 192); g.fillStyle = '#101113'; g.font = '700 176px "Arial Narrow", Arial'; g.textBaseline = 'middle'; g.fillText('34 MKS 09', 578, 122, 880);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const P = (o, key) => patch(new THREE.MeshStandardMaterial(o), { mask: 0, live: 1, key }); plateMat = [P({ map: t, roughness: 0.38 }, 'hplate'), P({ color: 0x0a0a0b, roughness: 0.5 }, 'hs')];
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; plateTex = t;
   }
+  const P = (o, key) => patch(new THREE.MeshStandardMaterial(o), { mask: 0, live: 1, key }); return [P({ map: plateTex, roughness: 0.38 }, 'hplate'), P({ color: 0x0a0a0b, roughness: 0.5 }, 'hs')];
+}
+function plate(body, plateMat, y, big) {
   const R = new THREE.Raycaster(), at = (x, h) => { R.set(new THREE.Vector3(x, h, 6), new THREE.Vector3(0, 0, -1)); return R.intersectObject(body, true)[0]?.point.z ?? -9; }; body.updateMatrixWorld(true); const row = (h) => Math.max(...[-0.2, -0.1, 0, 0.1, 0.2].map((x) => at(x, h))), a = row(y + 0.05), b = row(y - 0.05), m = row(y); if (Math.max(a, b, m) < 0) return;
   const tilt = Math.max(-0.5, Math.min(0.5, Math.atan2(b - a, 0.1))), z = Math.max((a + b) / 2, m) + 0.012, M = new THREE.Matrix4().makeRotationX(-tilt).setPosition(0, y, z), put = (geo, mat, dz) => { const o = new THREE.Mesh(geo.translate(0, 0, dz).applyMatrix4(M), mat); o.receiveShadow = true; o.userData.cls = 'plate'; body.add(o); };
   put(new THREE.BoxGeometry(big ? 0.55 : 0.535, big ? 0.185 : 0.124, 0.014), plateMat[1], 0); put(new THREE.PlaneGeometry(0.52, 0.112), plateMat[0], 0.0085);
 }
 
 export class Hero {
-  constructor(scene) { this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.tilt); this.tilt.add(this.body); this.fork = new THREE.Group(); this.man = new THREE.Group(); this.root.add(this.man); this.off = { z: 0, y: 0, t: 0 }; this.mv = { value: new THREE.Vector3() }; this.inV = { value: 0 }; this.q = new THREE.Vector3(); scene.add(this.root); this.id = null; this.lights = 0; this.brake = 0; this.wheelA = [0, 0]; this.susp = [0, 0, 0, 0]; }
+  constructor(scene, guest = false) { this.guest = guest; this.cache = guest ? new Map() : shared; this.gh = { value: 0 }; this.lod = 0; this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.tilt); this.tilt.add(this.body); this.fork = new THREE.Group(); this.man = new THREE.Group(); this.root.add(this.man); this.off = { z: 0, y: 0, t: 0 }; this.mv = { value: new THREE.Vector3() }; this.inV = { value: 0 }; this.q = new THREE.Vector3(); scene.add(this.root); this.id = null; this.lights = 0; this.brake = 0; this.wheelA = [0, 0]; this.susp = [0, 0, 0, 0]; }
+  kit(o) { return this.guest ? { ...o, key: o.key + 'G', mask: 0.42, live: 0, uniforms: { ...o.uniforms, uGhost: this.gh }, fPars: (o.fPars || '') + ' uniform float uGhost;', fColor: FADE + (o.fColor || '') } : o; }
   mats(id) {
+    const patch = (m, o) => paintOver(m, this.kit(o));
     const T = carById(id).trim, RM = T.rim ?? [0x8d9196, 0.28, 0.85];
     const P = (o) => new THREE.MeshPhysicalMaterial(o), S = (o) => new THREE.MeshStandardMaterial(o), O = { mask: 0, live: 1, fColor: 'gAmb*=mix(.42,1.,smoothstep(.02,.75,gRC.z));' };
     const flake = { ...O, key: 'paint', vPars: 'varying vec3 vOp;', vEnd: 'vOp=position;', fPars: 'varying vec3 vOp; float hf(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }', fRough: '{ float ds=length(vWP-cameraPosition); float fl=hf(floor(vOp*900.)); diffuseColor.rgb*=1.+(fl-.5)*.35*smoothstep(7.,2.,ds); float nv=saturate(abs(dot(normalize(vNormal),normalize(vViewPosition)))); float lu=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=mix(mix(.42,.86,smoothstep(.35,.75,lu)),1.04,pow(nv,.65)); }', fLight: 'clearcoatRadiance*=1.65; radiance*=1.25;' };
@@ -46,7 +55,7 @@ export class Hero {
   }
   // the rider: leathers in the colour of the bike, helmet, gloves. uMove shifts the body, hands and feet stay on the bike
   riderMats() {
-    if (this.rm) return this.rm; const P = (o, k, x = {}) => patch(new THREE.MeshPhysicalMaterial(o), { mask: 0, live: 1, key: 'rd' + k, uniforms: { uMove: this.mv, uIn: this.inV }, vPars: 'uniform vec3 uMove; varying vec2 vRd; varying vec3 vRp;', vBegin: 'transformed+=uMove*uv.x; vRd=uv; vRp=position;', fPars: 'uniform float uIn; varying vec2 vRd; varying vec3 vRp;', fColor: 'if(uIn>.5&&(vRd.x>.8||length(vWP-cameraPosition)<.24)) discard; gAmb*=mix(.5,1.,smoothstep(.4,1.,gRC.z));', ...x });
+    if (this.rm) return this.rm; const patch = (m, o) => paintOver(m, this.kit(o)), P = (o, k, x = {}) => patch(new THREE.MeshPhysicalMaterial(o), { mask: 0, live: 1, key: 'rd' + k, uniforms: { uMove: this.mv, uIn: this.inV }, vPars: 'uniform vec3 uMove; varying vec2 vRd; varying vec3 vRp;', vBegin: 'transformed+=uMove*uv.x; vRd=uv; vRp=position;', fPars: 'uniform float uIn; varying vec2 vRd; varying vec3 vRp;', fColor: 'if(uIn>.5&&(vRd.x>.8||length(vWP-cameraPosition)<.24)) discard; gAmb*=mix(.5,1.,smoothstep(.4,1.,gRC.z));', ...x });
     const grain = '{ float ds=length(vWP-cameraPosition), k=smoothstep(6.,1.5,ds); vec3 q=floor(vRp*420.); float n=fract(sin(dot(q,vec3(12.9,78.2,37.7)))*43758.5); roughnessFactor=clamp(roughnessFactor+(n-.5)*.18*k,.05,1.); diffuseColor.rgb*=1.+(n-.5)*.16*k; }';
     this.rm = { suit: P({ color: 0x121316, roughness: 0.66 }, 's', { fRough: grain }), panel: P({ color: 0x777777, roughness: 0.52 }, 's', { fRough: grain }), glove: P({ color: 0x090a0b, roughness: 0.62 }, 's', { fRough: grain }), boot: P({ color: 0x08080a, roughness: 0.55 }, 's', { fRough: grain }),
       helmet: P({ color: 0xffffff, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }, 'h', { uniforms: { uMove: this.mv, uIn: this.inV, uPaint: (this.hp = { value: new THREE.Color(0x777777) }) }, fPars: 'uniform float uIn; uniform vec3 uPaint; varying vec2 vRd; varying vec3 vRp;', fRough: '{ float v=(vRd.y-.5)*.25, a=fwidth(v)+.0004, g=smoothstep(-a,a,v), e=smoothstep(-a,a,v+.006)-g, st=abs(vRp.x), b=smoothstep(.030,.0315,st)*(1.-smoothstep(.052,.0535,st)); diffuseColor.rgb=mix(mix(vec3(.62,.63,.65),uPaint,b),vec3(.006,.006,.008),max(g,e)); roughnessFactor=mix(roughnessFactor,.04,g); }' }) }; return this.rm;
@@ -55,7 +64,7 @@ export class Hero {
     const g = await gltf.loadAsync(`cars/rider_${id}.glb`), R = this.riderMats(), o = new THREE.Group(); g.scene.updateMatrixWorld(true); g.scene.traverse((m) => { if (!m.isMesh) return; const q = new THREE.Mesh(bakeGeo(m.geometry, m.matrixWorld), R[m.material.name] ?? R.suit); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; o.add(q); }); return o;
   }
   async load(id) {
-    if (this.id === id) return; const token = (this.token = {}); let C = cache.get(id);
+    const cache = this.cache; if (this.id === id) { this.token = {}; return; } const token = (this.token = {}); let C = cache.get(id);
     if (!C) {
       const g = await gltf.loadAsync(`cars/${id}.glb`); const ms = this.mats(id), body = new THREE.Group(), wheels = [], cal = []; g.scene.updateMatrixWorld(true); const made = new Map();
       const take = (src, dst, pivot) => { const inv = new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z); src.traverse((o) => { if (!o.isMesh) return; const nm = o.material.name || 'matte', raw = nm.split('_')[0], isT = raw.startsWith('tex') || !!o.material.map, cls = raw.replace(/^tex/, ''); let mat = made.get(nm); if (!mat) { const map = o.material.map; mat = cls === 'col' ? ms._col(o.material) : cls.startsWith('pbr') ? ms._pbr(o.material, cls === 'pbrc') : isT && map ? ms._tex(cls, map) : ms[cls] || ms.matte; mat.name = cls || 'tex'; if (map) map.anisotropy = 4; if (isT && o.material.transparent && cls === 'lens') mat = ms.lens; made.set(nm, mat); }
@@ -63,12 +72,21 @@ export class Hero {
       const find = (n) => { let r = null; g.scene.traverse((o) => { if (o.name === n) r = o; }); return r; };
       take(find('body'), body, new THREE.Vector3()); const wm = META.hero[id].wheels; for (const k of Object.keys(wm)) { const c = new THREE.Vector3(...wm[k].c), hub = new THREE.Group(), spin = new THREE.Group(); hub.position.copy(c); hub.add(spin); const w = find('wheel_' + k); take(w, spin, c); const q = find('caliper_' + k); if (q) take(q, hub, c); hub.userData = { spin, r: wm[k].r, c, w: wm[k].w }; wheels.push(hub); }
       const st = META.hero[id].steer; let fork = null; if (st) { const p = new THREE.Vector3(...st.p); fork = new THREE.Group(); fork.position.copy(p); take(find('fork'), fork, p); wheels[0].position.sub(p); fork.add(wheels[0]); fork.userData.axis = new THREE.Vector3(0, Math.cos(st.rake), Math.sin(st.rake)); }
-      if (!st && PLATE[id]) plate(body, ...PLATE[id]); C = { ms, body, wheels, fork, made: [...made.values()], orig: null, man: st ? await this.rider(id) : null }; cache.set(id, C);
+      if (!st && PLATE[id]) plate(body, this.guest ? (this.pm ??= plateMats((m, o) => paintOver(m, this.kit(o)))) : (plateMat ??= plateMats(paintOver)), ...PLATE[id]); C = { ms, body, wheels, fork, made: [...made.values()], orig: null, man: st ? await this.rider(id) : null }; if (this.guest) await this.thin(C); if (this.guest && this.token !== token) return this.scrap(C); cache.set(id, C);
     } else { cache.delete(id); cache.set(id, C); }
     if (this.token !== token) return; this.C && (this.body.remove(this.C.body), this.C.wheels.forEach((w) => this.tilt.remove(w)), this.C.fork && this.tilt.remove(this.C.fork)); this.C = C; this.id = id; this.evict(); this.body.add(C.body); C.wheels.forEach((w, i) => { if (!(C.fork && i === 0)) this.tilt.add(w); }); if (C.fork) this.tilt.add(C.fork); this.man.clear(); if (C.man) this.man.add(C.man); this.off.t = 0; this.off.p = null; this.off.z = this.off.y = 0; this.bike = !!C.fork; this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0); this.meta = META.hero[id]; this.rear = this.bike ? [1] : [2, 3]; this.rearR = C.wheels[this.rear[0]].userData.r; const F = FALL[id]; this.headPos = (this.meta.head[0] ? this.meta.head : F.head).map((v) => new THREE.Vector3(...v)); this.tailPos = (this.meta.tail[0] ? this.meta.tail : F.tail).map((v) => new THREE.Vector3(...v)); this.half = [this.meta.size[0] / 2 - 0.08, this.meta.size[2] / 2 - 0.05]; this.repair();
   }
   // keep the last few cars in graphics memory, throw the rest away
-  evict() { for (const [k, C] of cache) { if (cache.size <= 4) break; if (C === this.C) continue; cache.delete(k); for (const r of [C.body, ...C.wheels, ...(C.fork ? [C.fork, C.man] : [])]) r.traverse((o) => o.geometry?.dispose()); for (const m of C.made) { m.map?.dispose(); m.dispose(); } } }
+  evict() { const cache = this.cache; for (const [k, C] of cache) { if (cache.size <= (this.guest ? 1 : 4)) break; if (C === this.C) continue; cache.delete(k); this.scrap(C); } }
+  scrap(C) { for (const r of [C.body, ...C.wheels, ...(C.fork ? [C.fork, C.man] : [])]) r.traverse((o) => { o.geometry?.dispose(); o.userData.geo?.forEach((g) => g.dispose()); }); for (const m of C.made) { for (const t of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) m[t]?.dispose(); m.dispose(); } }
+  // a player left: everything of the vehicle goes
+  remove() { this.token = {}; this.root.removeFromParent(); if (this.C) this.scrap(this.C); this.cache.clear(); this.C = null; this.id = null; for (const m of Object.values(this.rm ?? {})) m.dispose(); this.pm?.forEach((m) => m.dispose()); }
+  // three simpler versions of every part, worked out in small bites so that no picture is held up
+  async thin(C) {
+    await MeshoptSimplifier.ready; let t = performance.now(); const all = []; for (const r of [C.body, ...C.wheels, ...(C.fork ? [C.fork, C.man] : [])]) r.traverse((o) => { if (o.isMesh && !all.includes(o)) all.push(o); });
+    for (const m of all) { const g = m.geometry, n = g.index?.count ?? 0; if (n < 240) continue; const src = g.index.array, P = g.attributes.position.array; m.userData.geo = LODS.map(([k, e]) => { const [ix] = MeshoptSimplifier.simplify(src, P, 3, Math.max(36, Math.floor(n * k / 3) * 3), e, ['ErrorAbsolute']), q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new THREE.BufferAttribute(ix, 1)); q.boundingSphere = g.boundingSphere; return q; }); m.geometry = m.userData.geo[0]; if (performance.now() - t > 7) { await new Promise((r) => setTimeout(r, 4)); t = performance.now(); } }
+    C.parts = all; }
+  setLod(l) { if (l === this.lod && this.lodC === this.C) return; this.lod = l; this.lodC = this.C; for (const m of this.C.parts ?? []) { if (m.userData.geo) m.geometry = m.userData.geo[l]; m.visible = l < 2 || !['interior', 'disc', 'caliper', 'plate'].includes(m.userData.cls); } }
   paint(hex) { const c = new THREE.Color(hex); this.hex = hex; for (const m of this.C.made) m.userData.paint?.value.copy(c); if (this.C.man) { this.rm.panel.color.copy(c); this.hp.value.copy(c); } for (const m of [...this.C.made, this.C.ms.paint]) if (m.name === 'paint' || m === this.C.ms.paint) { m.color.copy(c); const l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; m.metalness = l > 0.6 ? 0.05 : 0.3; m.roughness = l > 0.6 ? 0.5 : 0.4; } }
   // push body panels in around a contact point (car space), only runs at the moment of a hit
   dent(px, pz, dx, dz, amt, rad = 1.1) {

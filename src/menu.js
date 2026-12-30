@@ -24,7 +24,7 @@ const PLACE = {
 const GROUPS = [['Kar', ['uludag']], ['Anadolu', ['osman', 'bolu', 'ova']], ['İstanbul', ['highway', 'bridge', 'city', 'rain']], ['Almanya', ['a9', 'a7', 'a5']], ['Kapalı alan', ['park']]];
 export const TRAFFIC = [[0, 'Kapalı'], [0.65, 'Seyrek'], [1, 'Normal'], [1.35, 'Yoğun']];
 const nameOf = (z) => (z === 'park' ? PARK : ZONES[z]).name, wxName = (w) => WEATHER.find((q) => q[0] === w)?.[1] ?? '';
-const ICON = {
+export const ICON = {
   auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', day: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8"/>',
   sunset: '<path d="M2.5 18.5h19M6.6 15a5.4 5.4 0 0 1 10.8 0M12 3.6v3M4 9.6l2 1.4M20 9.6l-2 1.4"/>', night: '<path d="M19.6 14.4A8.2 8.2 0 1 1 9.6 4.4a6.6 6.6 0 0 0 10 10z"/>', rain: '<path d="M7 14.5a4 4 0 0 1 .4-8 5.2 5.2 0 0 1 9.8 1.2 3.5 3.5 0 0 1-.3 6.8zM8.6 17.4l-1.2 3M12.6 17.4l-1.2 3M16.6 17.4l-1.2 3"/>',
   snow: '<path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4 4 16.6M9.6 4.4 12 6.6l2.4-2.2M9.6 19.6l2.4-2.2 2.4 2.2"/>',
@@ -35,17 +35,17 @@ const PACK = [
   ['Stage 2 tam paket', { st: 2, pop: 3, ex: 2, hard: 1, tcu: 1, gas: 1, fuel: 1, vmax: 1 }], ['Canavar', { st: 3, pop: 4, ex: 3, hard: 1, tcu: 2, gas: 2, fuel: 2, vmax: 1, rev: 1 }],
 ];
 // a list of settings with one row of buttons each. items: {id, t, o: [[value, name, description]]}
-function segs(el, items, get, set) {
+export function segs(el, items, get, set) {
   const hold = document.activeElement?.dataset?.k; el.innerHTML = items.map((s) => { const v = get(s.id), cur = s.o.find((o) => o[0] === v) ?? s.o[0]; return `<li><div><b>${s.t}</b><p>${cur[2]}</p></div><div class="seg" role="group" aria-label="${s.t}">${s.o.map(([q, n], i) => `<button data-k="${s.id}-${i}" data-s="${s.id}" data-i="${i}" aria-pressed="${q === cur[0]}">${n}</button>`).join('')}</div></li>`; }).join('');
   el.querySelectorAll('button').forEach((b) => (b.onclick = () => set(b.dataset.s, items.find((q) => q.id === b.dataset.s).o[+b.dataset.i][0]))); if (hold) el.querySelector(`[data-k="${hold}"]`)?.focus();
 }
 // draws a row of choices once and afterwards only moves the mark, so that nothing loses its focus
-function pick(el, o, v, set, html = ([, n]) => n) { const key = o.map((q) => q[0]).join('|'); if (el.dataset.key !== key) { el.dataset.key = key; el.innerHTML = o.map((q, i) => `<button data-i="${i}">${html(q)}</button>`).join(''); } el.querySelectorAll('button').forEach((b) => { const q = o[+b.dataset.i][0]; b.setAttribute('aria-pressed', q === v); b.onclick = () => set(q); }); }
+export function pick(el, o, v, set, html = ([, n]) => n) { const key = o.map((q) => q[0]).join('|'); if (el.dataset.key !== key) { el.dataset.key = key; el.innerHTML = o.map((q, i) => `<button data-i="${i}">${html(q)}</button>`).join(''); } el.querySelectorAll('button').forEach((b) => { const q = o[+b.dataset.i][0]; b.setAttribute('aria-pressed', q === v); b.onclick = () => set(q); }); }
 
 // X: what the screens may ask of the game, see main.js
 export function Menu(X) {
   const img = (k) => `shots/${k}.webp`; let tab = 'gar', kind = X.car().bike ? 'bike' : 'car', brand = '', part = 'drive', setAt = '';
-  const TABS = { menu: ['gar', 'mode', 'tune', 'set'], pause: ['rest', 'tune', 'set'] }, list = () => TABS[body.dataset.state] ?? TABS.menu;
+  const TABS = { menu: ['gar', 'mode', 'mp', 'tune', 'set'], pause: ['rest', 'mp', 'tune', 'set'] }, list = () => (TABS[body.dataset.state] ?? TABS.menu).filter((t) => t !== 'mp' || body.dataset.state !== 'pause' || body.dataset.mp);
   const stageName = (c, t) => (Object.keys(STOCK).every((k) => t[k] === STOCK[k]) ? 'Orijinal yazılım' : [t.st ? `Stage ${t.st}` : 'Stok güç', t.pop === 4 ? 'anti-lag' : t.pop > 1 ? 'pop & bang' : ''].filter(Boolean).join(', '));
 
   function blob() { const b = $('tabs').querySelector(`[data-tab="${tab}"]`); if (!b?.offsetWidth) return; const s = $('blob').style; s.width = b.offsetWidth + 'px'; s.transform = `translateX(${b.offsetLeft}px)`; }
@@ -57,7 +57,7 @@ export function Menu(X) {
     if (focus && body.classList.contains('pad')) requestAnimationFrame(first);
   }
   const step = (d) => { const l = list(); show(l[(l.indexOf(tab) + d + l.length) % l.length]); };
-  function first() { const p = document.querySelector('.pane.on'); (p?.querySelector('#garL [aria-current=true], #gModes [aria-pressed=true], #setN [aria-current=true], .go') ?? p?.querySelector('button'))?.focus({ preventScroll: false }); }
+  function first() { const p = document.querySelector('.pane.on'); (p?.querySelector('#garL [aria-current=true], #gModes [aria-pressed=true], #setN [aria-current=true], .go:not(:disabled)') ?? p?.querySelector('button:not(:disabled)'))?.focus({ preventScroll: false }); }
   // the picture behind the modes fades from map to map
   let bi = 0, bsrc = ''; function backdrop() { const on = tab === 'mode' && body.dataset.state === 'menu', s = X.sel, z = s.mode === 'drift' ? 'park' : s.zone; $('back').classList.toggle('on', on); if (!on) return; const src = img(z); $('back').dataset.wx = s.wx; if (src === bsrc) return; bsrc = src; const [a, b] = $('back').children, im = bi ? a : b, ot = bi ? b : a; bi ^= 1; im.onload = () => { im.className = 'on'; ot.className = ''; }; im.src = src; }
 
@@ -72,7 +72,7 @@ export function Menu(X) {
     const l = all.filter((q) => !brand || MAKER(q) === brand), key = kind + brand + l.length; if ($('garL').dataset.k !== key) { $('garL').dataset.k = key; $('garL').innerHTML = l.map((q, i) => `<li style="--i:${Math.min(i, 12)}"><button value="${q.id}"><img src="cards/${q.id}.webp" alt="" loading="lazy" width="320" height="180"><span><small>${q.brand}</small><b>${q.name}</b></span><em>${q.hp} bg</em></button></li>`).join(''); $('garL').querySelectorAll('button').forEach((q) => (q.onclick = () => X.choose(q.value))); setTimeout(() => $('garL').querySelector('[aria-current=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }), 30); }
     $('garL').querySelectorAll('button').forEach((q) => q.setAttribute('aria-current', q.value === c.id)); ticket();
   }
-  function ticket() { const s = X.sel, z = s.mode === 'drift' ? 'park' : s.zone; const p = img(z); if ($('tkI').getAttribute('src') !== p) $('tkI').src = p; $('tkMode').textContent = GAMES[s.mode].t; $('tkZone').textContent = s.mode === 'tour' ? `${nameOf(z)} ve ötesi` : nameOf(z); $('tkWx').textContent = s.wx === 'auto' ? '' : wxName(s.wx); }
+  function ticket() { const M = X.together(); if (M) { const z = M.mode === 'park' ? 'park' : M.zone, p = img(z); if ($('tkI').getAttribute('src') !== p) $('tkI').src = p; $('tkMode').textContent = M.t; $('tkZone').textContent = nameOf(z); $('tkWx').textContent = M.note; return; } const s = X.sel, z = s.mode === 'drift' ? 'park' : s.zone; const p = img(z); if ($('tkI').getAttribute('src') !== p) $('tkI').src = p; $('tkMode').textContent = GAMES[s.mode].t; $('tkZone').textContent = s.mode === 'tour' ? `${nameOf(z)} ve ötesi` : nameOf(z); $('tkWx').textContent = s.wx === 'auto' ? '' : wxName(s.wx); }
   // ---- modes ---------------------------------------------------------------------------------------------------------
   const wx = (el, after) => pick(el, WEATHER, X.sel.wx, (v) => { X.setWx(v); after?.(); }, ([k, n]) => `<svg viewBox="0 0 24 24">${ICON[k]}</svg>${k === 'auto' ? 'Haritanın' : n}`);
   function modes() {
@@ -80,7 +80,7 @@ export function Menu(X) {
     const L = $('zonL'); if (!L.dataset.k) { L.dataset.k = 1; L.innerHTML = GROUPS.map(([g, l]) => `<div class="grp" style="--n:${l.length}"><h3>${g}</h3><div>${l.map((q, i) => `<button value="${q}" style="--i:${i}"><img src="${img(q)}" alt="" loading="lazy"><span><b>${nameOf(q)}</b><small>${PLACE[q]}</small></span></button>`).join('')}</div></div>`).join(''); L.querySelectorAll('button').forEach((b) => (b.onclick = () => { const q = b.value; X.setSel(q === 'park' ? { mode: 'drift' } : { zone: q, ...(X.sel.mode === 'drift' && { mode: 'makas' }) }); })); }
     L.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.value === z)); const no = ['drift', 'drag', 'free'].includes(s.mode); pick($('trafS'), TRAFFIC, no ? 0 : s.traf, (v) => X.setSel({ traf: v })); $('trafS').querySelectorAll('button').forEach((b) => (b.disabled = no)); wx($('wxS'), modes); backdrop();
   }
-  function rest() { const no = X.quiet(); $('pTraf').hidden = no; pick($('pTrafS'), TRAFFIC, X.sel.traf, (v) => { X.setSel({ traf: v }); X.easy(); }); wx($('pWx')); }
+  function rest() { const M = !!X.together(), no = M || X.quiet(); $('pHava').hidden = M; $('pRoom').hidden = !M; $('pRe').textContent = M ? 'Yola dön' : 'Baştan başla'; $('pMenu').textContent = M ? 'Turdan çık' : 'Ana ekran'; $('pTraf').hidden = no; pick($('pTrafS'), TRAFFIC, X.sel.traf, (v) => { X.setSel({ traf: v }); X.easy(); }); wx($('pWx')); }
   // ---- workshop ------------------------------------------------------------------------------------------------------
   function tune() {
     const c = X.car(), t = { ...STOCK, ...X.tune() }, r = tuned(c, t), a = clock(tuned(c, STOCK)), b = clock(r); $('tunT').textContent = `${c.brand} ${c.name}`;
@@ -109,7 +109,7 @@ export function Menu(X) {
   }
   function version() { const v = X.ver(), el = $('verB'); if (!el) return; el.innerHTML = `<h2>Sürüm ${v.v}</h2><p>${v.text}</p>${v.can ? '<ul id="verL" class="rows"></ul><button id="verGo" class="go">Şimdi denetle</button>' : ''}`; if (v.can) { segs($('verL'), [{ id: 'up', t: 'Otomatik güncelleme', o: [[1, 'Açık', 'Oyun açılırken yeni sürüm varsa kendi indirir, kurar ve yeniden açılır.'], [0, 'Kapalı', 'Yeni sürüm yalnızca sen isteyince kurulur.']] }], () => v.auto, (k, q) => X.setAuto(q).then(version)); $('verGo').textContent = v.next ? `Sürüm ${v.next}’i kur` : 'Şimdi denetle'; $('verGo').onclick = () => X.check().then(version); } }
 
-  const draw = () => ({ gar, mode: modes, tune, set, rest })[tab](), tiles = () => { if (['menu', 'pause'].includes(body.dataset.state)) draw(); };
+  const draw = () => ({ gar, mode: modes, tune, set, rest, mp: X.lobby })[tab](), tiles = () => { if (['menu', 'pause'].includes(body.dataset.state)) draw(); };
   $('tabs').querySelectorAll('button').forEach((b) => (b.onclick = () => show(b.dataset.tab))); document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = X.go)); addEventListener('resize', blob); document.fonts?.ready.then(blob);
   // panes lean a little towards the pointer, the light on the glass follows it
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { const s = $('ui').style; s.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3)); s.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3)); } }, { passive: true });
