@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Makas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c1722'/%3E%3Cpath d='M7 27C7 15 25 17 25 5' stroke='%2393e2ff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-state="load">
+<canvas id="gl"></canvas>
+<div id="back" aria-hidden="true"><img alt=""><img alt=""></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="lens" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="1" seed="4" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<section id="load"><h1>Makas</h1><p id="loadt">Yol hazırlanıyor</p><div class="bar"><i id="loadb"></i></div></section>
+
+<div id="ui">
+  <header>
+    <h1>Makas</h1><div class="keys"><span><kbd class="g">A</kbd> Seç</span><span><kbd class="g">B</kbd> Geri</span><span class="rs"><kbd class="g">RS</kbd> Aracı çevir</span></div>
+    <nav id="tabs" class="glass" aria-label="Bölümler"><kbd class="g">LB</kbd><i id="blob"></i>
+      <button data-tab="rest">Mola</button><button data-tab="gar">Garaj</button><button data-tab="mode">Modlar</button><button data-tab="tune">Atölye</button><button data-tab="set">Ayarlar</button><kbd class="g">RB</kbd></nav>
+    <button id="btnQuit" class="ghost">Çıkış</button>
+  </header>
+
+  <section class="pane" data-pane="gar">
+    <div class="glass info">
+      <span id="sBrand"></span><h2 id="sName"></h2><ul id="sNums"></ul><p id="sSoul"></p><dl id="sBars"></dl>
+      <div id="paints" role="radiogroup" aria-label="Renk"></div>
+    </div>
+    <div class="glass ticket"><span id="tkMode"></span><b id="tkZone"></b><span id="tkWx"></span><button class="go" data-go>Yola çık <kbd class="g">☰</kbd></button></div>
+    <div class="glass rail"><div class="row"><div class="seg" id="kindS" role="group" aria-label="Araç türü"></div><div id="brandS" role="group" aria-label="Marka"></div></div><ul id="garL"></ul></div>
+  </section>
+
+  <section class="pane" data-pane="mode">
+    <div class="glass col modes"><h2>Mod</h2><div id="gModes" role="group" aria-label="Oyun modu"></div></div>
+    <div class="glass col places"><h2>Harita</h2><div id="zonL"></div></div>
+    <div class="glass foot">
+      <div><h3>Hava</h3><div id="wxS" role="group" aria-label="Hava"></div></div>
+      <div><h3>Trafik</h3><div class="seg" id="trafS" role="group" aria-label="Trafik"></div></div>
+      <button class="go" data-go>Yola çık <kbd class="g">☰</kbd></button>
+    </div>
+  </section>
+
+  <section class="pane" data-pane="tune">
+    <div class="glass col"><h2 id="tunT"></h2><div id="tunP" class="pack" role="group" aria-label="Hazır paketler"></div><ul id="tunL" class="rows"></ul></div>
+    <div class="glass col" id="tunD" aria-live="polite"></div>
+  </section>
+
+  <section class="pane" data-pane="set">
+    <nav class="glass col" id="setN" aria-label="Ayar bölümleri"></nav>
+    <div class="glass col" id="setB"></div>
+  </section>
+
+  <section class="pane" data-pane="rest">
+    <div class="glass col card"><h2>Mola</h2><button class="go" id="pGo">Devam et</button><button id="pRe">Baştan başla</button><button id="pMenu">Ana ekran</button>
+      <div id="pTraf"><h3>Trafik</h3><div class="seg" id="pTrafS" role="group" aria-label="Trafik"></div></div>
+      <div><h3>Hava</h3><div id="pWx" role="group" aria-label="Hava"></div></div></div>
+  </section>
+</div>
+
+<section id="hud" aria-hidden="true">
+  <div id="score" class="lens"><b id="scoreN">0</b><span id="mult"></span><i id="comboBar"></i></div>
+  <div id="zone" class="lens"><b id="zName"></b><span id="zDist"></span></div>
+  <dl id="drag" class="lens"><div><dt>Süre</dt><dd id="dgT"></dd></div><div><dt>0–100</dt><dd id="dgA"></dd></div><div><dt>100–200</dt><dd id="dgB"></dd></div><div><dt>400 metre</dt><dd id="dgM"></dd></div></dl>
+  <div id="feed"></div>
+  <div id="big"></div>
+  <div id="dash"><canvas id="tach" width="560" height="400"></canvas></div>
+  <div id="hp" class="lens"><span id="hpT">Kaporta</span><i><b id="hpb"></b></i></div>
+  <div id="radar">EDS <b id="radarN"></b></div>
+  <div id="hint" class="lens"></div>
+</section>
+<div id="touch"><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="hand">EL</button><button data-k="brake">FREN</button><button data-k="gas">GAZ</button></div>
+
+<section id="over"><div class="glass col card"><h2 id="oTitle"></h2><p id="oScore"></p><dl id="oList"></dl><button class="go" id="oRe">Tekrar dene</button><button id="oMenu">Ana ekran</button></div></section>
+<div id="fade"><i></i><i></i><i></i><i></i></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

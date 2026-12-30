@@ -1,0 +1,8 @@
+node_modules/
+dist/
+Makas.exe
+Makas.exe.*
+surum.json
+launcher/oyun.bin
+launcher/derle.cs
+*.zip

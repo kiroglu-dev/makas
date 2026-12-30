@@ -1,0 +1,67 @@
+// Five more BMWs. Same fields as in cars.js; each entry also carries its feel and trim.
+export const BMW = [
+  {
+    id: 'm3cs', brand: 'BMW', name: 'M3 CS Handschalter', code: 'G80', year: 2027, hp: 473, nm: 550, drive: 'Arkadan itiş, düz vites', top: 290, cap: 290, z100: 4.2,
+    m: 1745, awd: 0, L: 2.857, wf: 0.52, h: 0.49, mu: 1.16, cd: 0.4, final: 3.46, gears: [4.11, 2.32, 1.54, 1.18, 1.0, 0.85], idle: 850, red: 7200, turbo: 0.26,
+    tq: [[800, 250], [2000, 480], [2650, 550], [6130, 550], [6700, 500], [7200, 450], [7600, 330]],
+    pipes: [[-0.5, 0.31, 2.36], [-0.38, 0.31, 2.36], [0.38, 0.31, 2.36], [0.5, 0.31, 2.36]],
+    snd: { cyl: 6, banks: 1, red: 7200, order: [0, 0, 0, 0, 0, 0], len: 2.5, uneq: 0.6, low: 0.28, tone: 1.08, bite: 1.2, rasp: 0.72, turbo: 0.55, pops: 1.25, intake: 0.12, ires: 220, mech: 0.05, gain: 1.05, modes: [[100, 1.0, 0.044], [196, 1.1, 0.031], [356, 0.95, 0.021], [640, 0.75, 0.013], [1140, 0.52, 0.008]] },
+    paints: [['Imola Kırmızısı', '#7d0b10'], ['Techno Mor', '#241245'], ['Isle of Man Yeşili', '#07382a'], ['Frozen Koyu Mavi', '#0b1f4d'], ['Alpin Beyazı', '#e9eaea'], ['Safir Siyahı', '#07080b']], eye: [-0.36, 1.13, 0.05],
+    feel: { yaw: 1.06, roll: 2.1, pitch: 1.3, hz: 2.25, slide: 1.12, shift: 0.2, soul: 'Turbolu M3’ün düz vitesli hâli. Vitesi sen atarsın, arkayı sen tutarsın; öfkesi ayarlı ama hep hazır.' }, trim: { rim: [0x6f5a34, 0.3, 0.85], cal: 0xa80d10 },
+  },
+  {
+    id: 'm5g90', brand: 'BMW', name: 'M5', code: 'G90', year: 2024, hp: 727, nm: 1000, drive: 'Hibrit M xDrive', top: 305, cap: 305, z100: 3.5,
+    m: 2435, awd: 0.24, L: 3.006, wf: 0.51, h: 0.52, mu: 1.14, cd: 0.42, final: 3.15, gears: [5.5, 3.52, 2.2, 1.72, 1.32, 1.0, 0.82, 0.64], idle: 700, red: 7200, turbo: 0.16,
+    tq: [[700, 620], [1500, 900], [2000, 1000], [5000, 1000], [5700, 900], [6500, 770], [7200, 640], [7500, 400]],
+    pipes: [[-0.76, 0.3, 2.5], [-0.64, 0.3, 2.5], [0.64, 0.3, 2.5], [0.76, 0.3, 2.5]],
+    snd: { cyl: 8, banks: 2, red: 7000, order: [0, 1, 0, 1, 1, 0, 1, 0], len: 3.2, uneq: 0.4, low: 0.46, tone: 0.84, bite: 0.85, rasp: 0.42, turbo: 0.62, pops: 0.9, intake: 0.07, ires: 165, mech: 0.03, gain: 0.95, modes: [[78, 1.4, 0.052], [146, 1.15, 0.037], [280, 0.8, 0.023], [520, 0.52, 0.013], [950, 0.34, 0.008]] },
+    paints: [['Isle of Man Yeşili', '#0a3b2b'], ['Marina Bay Mavisi', '#0b2f7d'], ['Fire Kırmızısı', '#8d0d10'], ['Frozen Koyu Gri', '#33373b'], ['Alpin Beyazı', '#e9eaea'], ['Karbon Siyahı', '#090b10']], eye: [-0.39, 1.19, 0.05],
+    feel: { yaw: 0.86, roll: 2.5, pitch: 1.6, hz: 1.8, slide: 0.82, shift: 0.08, soul: 'Elektrik motoru boşluğu doldurur, V8 üstüne biner: 1.000 Nm bekletmeden gelir. Ağırdır, ama ağırlığını senden önce hesaplamıştır.' }, trim: { rim: [0x17181b, 0.25, 0.85], cal: 0x0b3fa8 },
+  },
+  {
+    id: 'm4adro', brand: 'BMW', name: 'M4 Adro Geniş Kasa', code: 'G82', year: 2022, hp: 640, nm: 780, drive: 'Arkadan itiş, modifiye', top: 305, z100: 3.6,
+    m: 1735, awd: 0, L: 2.857, wf: 0.52, h: 0.46, mu: 1.2, cd: 0.45, final: 3.15, gears: [5.0, 3.2, 2.14, 1.72, 1.31, 1.0, 0.82, 0.64], idle: 900, red: 7200, turbo: 0.36,
+    tq: [[800, 260], [2200, 520], [3200, 780], [5600, 780], [6400, 700], [7200, 610], [7600, 380]],
+    pipes: [[-0.3, 0.33, 2.36], [-0.19, 0.33, 2.36], [0.19, 0.33, 2.36], [0.3, 0.33, 2.36]],
+    snd: { cyl: 6, banks: 1, red: 7400, order: [0, 0, 0, 0, 0, 0], len: 2.2, uneq: 0.75, low: 0.34, tone: 1.12, bite: 1.35, rasp: 0.95, turbo: 0.95, pops: 1.55, intake: 0.12, ires: 215, mech: 0.06, gain: 1.1, modes: [[92, 1.1, 0.046], [184, 1.15, 0.032], [345, 1.0, 0.022], [625, 0.8, 0.014], [1120, 0.55, 0.008]] },
+    paints: [['Brooklyn Grisi', '#6d7376'], ['Alpin Beyazı', '#e9eaea'], ['Toronto Kırmızısı', '#7a0912'], ['Portimao Mavisi', '#0e3a86'], ['São Paulo Sarısı', '#d9a400'], ['Safir Siyahı', '#07080b']], eye: [-0.36, 1.03, 0.12],
+    feel: { yaw: 1.12, roll: 1.5, pitch: 1.0, hz: 2.6, slide: 1.28, shift: 0.07, soul: 'Garajdan çıkıp gelmiş gösteri arabası. Yere yapışık, turbosu geç ama sert; gazı köklediğinde arkası konuşmaya başlar.' }, trim: { rim: [0x4d4644, 0.25, 0.9], cal: 0x111214 },
+  },
+  {
+    id: 'm3e46', brand: 'BMW', name: 'M3', code: 'E46', year: 2003, hp: 343, nm: 365, drive: 'Arkadan itiş', top: 250, z100: 5.2, cap: 262,
+    m: 1570, awd: 0, L: 2.731, wf: 0.5, h: 0.48, mu: 1.08, cd: 0.35, final: 3.62, gears: [4.23, 2.53, 1.67, 1.23, 1.0, 0.83], idle: 870, red: 8000, turbo: 0,
+    tq: [[900, 200], [2500, 300], [4000, 340], [4900, 365], [6500, 352], [7900, 305], [8200, 180]],
+    pipes: [[-0.47, 0.27, 2.2], [-0.38, 0.27, 2.2], [0.38, 0.27, 2.2], [0.47, 0.27, 2.2]],
+    snd: { cyl: 6, banks: 1, red: 8000, order: [0, 0, 0, 0, 0, 0], len: 2.1, uneq: 0.5, low: 0.2, tone: 1.3, bite: 1.25, rasp: 1.05, turbo: 0, pops: 0.8, intake: 0.5, ires: 275, mech: 0.12, gain: 1.05, modes: [[122, 0.95, 0.036], [240, 1.05, 0.026], [455, 1.0, 0.017], [845, 0.85, 0.011], [1520, 0.6, 0.007]] },
+    paints: [['Laguna Seca Mavisi', '#1d6fae'], ['Phoenix Sarısı', '#b48a12'], ['Imola Kırmızısı', '#7f0a0e'], ['Titan Gümüşü', '#8d9194'], ['Alpin Beyazı', '#eae9e4'], ['Karbon Siyahı', '#090b12']], eye: [-0.35, 1.07, 0.1],
+    feel: { yaw: 1.1, roll: 3.1, pitch: 1.8, hz: 1.9, slide: 1.16, shift: 0.22, soul: 'Altı gaz kelebeği, sıfır turbo. 8.000 devirde metal gibi bağırır; dengesi o kadar düzgün ki yan gitmek doğal gelir.' }, trim: { rim: [0x8f9397, 0.24, 0.9], cal: 0x2a2c2f },
+  },
+  {
+    id: 'm3gt2', brand: 'BMW', name: 'M3 GT2', code: 'E92', year: 2009, hp: 500, nm: 500, drive: 'Arkadan itiş, yarış', top: 290, z100: 3.4,
+    m: 1245, awd: 0, L: 2.77, wf: 0.5, h: 0.42, mu: 1.3, cd: 0.5, final: 3.75, gears: [2.9, 2.1, 1.62, 1.31, 1.09, 0.92], idle: 1100, red: 9000, turbo: 0,
+    tq: [[1000, 260], [3000, 400], [5500, 480], [7250, 500], [8300, 450], [9000, 390], [9300, 240]],
+    pipes: [[-0.98, 0.2, 0.72], [0.98, 0.2, 0.72]],
+    snd: { cyl: 8, banks: 2, red: 9000, order: [0, 1, 0, 0, 1, 0, 1, 1], len: 1.3, uneq: 0.5, low: 0.24, tone: 1.45, bite: 1.65, rasp: 0.8, turbo: 0, pops: 1.6, intake: 0.42, ires: 320, mech: 0.24, gain: 1.1, modes: [[126, 0.95, 0.036], [258, 1.05, 0.026], [500, 1.05, 0.017], [930, 0.9, 0.011], [1700, 0.62, 0.007]] },
+    paints: [['Alpin Beyazı', '#ecedec'], ['Yarış Mavisi', '#0c3f9c'], ['Imola Kırmızısı', '#8a0a0e'], ['Mat Siyah', '#0b0c0e'], ['Turuncu', '#c2480a']], eye: [-0.37, 1.02, 0.18],
+    feel: { yaw: 1.32, roll: 1.1, pitch: 0.8, hz: 3.1, slide: 0.95, shift: 0.05, lift: 1, jolt: 1, soul: 'Le Mans’tan yola inmiş. Vites kutusu tekme atar, egzoz kapı altından bağırır; hafif, sert ve hiç sabırlı değil.' }, trim: { rim: [0x9b9da0, 0.25, 0.9], cal: 0xc79a10, glass: 0.5 },
+  },
+  {
+    id: 'm5e60', brand: 'BMW', name: 'M5', code: 'E60', year: 2009, hp: 507, nm: 520, drive: 'Arkadan itiş, SMG III', top: 250, cap: 250, z100: 4.7,
+    m: 1830, awd: 0, L: 2.889, wf: 0.52, h: 0.51, mu: 1.09, cd: 0.36, ie: 0.24, final: 3.62, gears: [3.985, 2.652, 1.806, 1.392, 1.159, 1.0, 0.833], idle: 850, red: 8250, turbo: 0,
+    tq: [[900, 260], [2000, 380], [3500, 450], [4500, 490], [6100, 520], [7000, 500], [7750, 459], [8250, 415], [8500, 220]],
+    pipes: [[-0.62, 0.31, 2.4], [-0.52, 0.31, 2.4], [0.52, 0.31, 2.4], [0.62, 0.31, 2.4]],
+    snd: { cyl: 10, banks: 2, red: 8250, order: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1], odd: 0.025, len: 2.2, uneq: 0.5, low: 0.22, tone: 1.3, bite: 1.35, rasp: 0.62, turbo: 0, pops: 0.75, intake: 0.56, ires: 255, mech: 0.1, gain: 1.05, modes: [[112, 1.0, 0.038], [222, 1.1, 0.027], [430, 1.0, 0.018], [810, 0.8, 0.011], [1480, 0.55, 0.007]] },
+    paints: [['Interlagos Mavisi', '#101c4e'], ['Indianapolis Kırmızısı', '#5c0a12'], ['Alpin Beyazı', '#e9eaea'], ['Gümüş Gri', '#6f7478'], ['Sepang Bronz', '#54432f'], ['Karbon Siyahı', '#090b12']], eye: [-0.37, 1.16, 0.05],
+    feel: { yaw: 0.98, roll: 2.7, pitch: 1.6, hz: 1.85, slide: 1.12, shift: 0.13, jolt: 1, soul: 'Takım elbiseli yarış arabası. Beş litre V10, on gaz kelebeği, turbo yok: 5.000’in altında kibar, 8.250’ye kadar çığlık. SMG vitesi ensene vurur.' }, trim: { rim: [0x9a9da0, 0.24, 0.9], cal: 0x2a2c2f },
+  },
+];
+// Joins the showroom as soon as its body is in public/cars and meta.json (see cars.js)
+export const E90 = {
+    id: 'e90', brand: 'BMW', name: '316i', code: 'E90', year: 2006, hp: 116, nm: 150, drive: 'Arkadan itiş, düz vites', top: 201, z100: 10.8,
+    m: 1335, awd: 0, L: 2.76, wf: 0.5, h: 0.52, mu: 0.98, cd: 0.265, ie: 0.04, final: 3.38, gears: [4.32, 2.46, 1.66, 1.23, 1.0], idle: 750, red: 6500, turbo: 0,
+    tq: [[800, 108], [2000, 136], [3000, 145], [4300, 150], [5200, 146], [6000, 135.7], [6500, 118], [6800, 60]],
+    pipes: [[-0.52, 0.3, 2.26]],
+    snd: { cyl: 4, banks: 1, red: 6500, order: [0, 0, 0, 0], len: 3.4, uneq: 0.25, low: 0.34, tone: 0.72, bite: 0.6, rasp: 0.4, turbo: 0, pops: 0.12, intake: 0.24, ires: 205, mech: 0.13, gain: 0.8, modes: [[96, 1.2, 0.045], [182, 1.0, 0.032], [340, 0.7, 0.02], [620, 0.4, 0.012]] },
+    paints: [['Titan Gümüşü', '#8d9194'], ['Alpin Beyazı', '#e9eaea'], ['Monako Mavisi', '#12233f'], ['Safir Siyahı', '#07080b'], ['Barbera Kırmızısı', '#4a0a12'], ['Sparkling Grafit', '#3b3e42']], eye: [-0.36, 1.13, 0.05],
+    feel: { yaw: 1.0, roll: 3.6, pitch: 2.1, hz: 1.6, slide: 0.8, shift: 0.2, soul: 'Türkiye’nin 316’sı. 116 beygir, düz vites, arkadan itiş: güç az, denge kusursuz. Hızını koruyan kazanır.' }, trim: { rim: [0x9b9ea2, 0.26, 0.85], cal: 0x55585b },
+};
