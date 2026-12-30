@@ -17,12 +17,12 @@ export const TUNES = (c) => [
     { id: 'pop', t: 'Pop & bang', o: [[0, 'Kapalı', 'Gaz kesince ses yok.'], [1, 'Orijinal', 'Fabrikadan ne kadarsa o kadar.'], [2, 'Hafif', 'Gaz kesince birkaç patlama.'], [3, 'Sert', 'Her gaz kesişte tüfek gibi, alevli.'], [4, 'Anti-lag', 'Gazı kessen de turbo dolu kalır, egzoz susmaz.']] },
     { id: 'ex', t: 'Egzoz', o: [[0, 'Orijinal', 'Fabrika susturucusu.'], [1, 'Valf açık', 'Susturucu valfleri hep açık.'], [2, 'Downpipe', 'Katalizörsüz ön boru: daha kalın, daha sert.'], [3, 'Düz boru', 'Susturucu yok.']] },
     { id: 'hard', t: 'Devir kesici', o: [[0, 'Yumuşak', 'Fabrika kesicisi.'], [1, 'Hard cut', 'Ateşlemeyi keser, kesicide dayak yer gibi patlatır.']] },
-    { id: 'rev', t: 'Devir sınırı', o: [[0, 'Orijinal', `${c.red.toLocaleString('tr-TR')} d/dk, arabanın kendi sınırı.`], [1, '+300', `${(c.red + 300).toLocaleString('tr-TR')} d/dk'ya kadar çevirir.`]] },
+    { id: 'rev', t: 'Devir sınırı', o: [[0, 'Orijinal', `${c.red.toLocaleString('tr-TR')} d/dk, ${c.bike ? 'motorun' : 'arabanın'} kendi sınırı.`], [1, '+300', `${(c.red + 300).toLocaleString('tr-TR')} d/dk'ya kadar çevirir.`]] },
   ]),
   { id: 'lc', t: 'Launch control', o: [[0, 'Kapalı', 'Kalkış tamamen sende.'], [1, 'Açık', 'Dururken fren ve gaza birlikte bas, devir sabitlenince freni bırak.']] },
   { id: 'tcu', t: 'Şanzıman yazılımı', o: [[0, 'Orijinal', 'Fabrika vites süreleri.'], [1, 'Hızlı', 'Vites süresi %40 kısa.'], [2, 'Yarış', 'Vites süresi %65 kısa, büyütürken patlatır.']] },
   { id: 'gas', t: 'Gaz tepkisi', o: [[0, 'Orijinal', 'Fabrika pedal haritası.'], [1, 'Spor', 'Pedala daha çabuk cevap verir.'], [2, 'Yarış', 'Dokununca açılır.']] },
-  { id: 'vmax', t: 'Hız sınırı', o: c.cap ? [[0, 'Orijinal', `${c.cap} km/sa'te elektronik olarak keser.`], [1, 'Kaldırıldı', 'Motor ve hava ne kadar izin verirse.']] : [[0, 'Orijinal', 'Bu arabada elektronik sınır yok.']] },
+  { id: 'vmax', t: 'Hız sınırı', o: c.cap ? [[0, 'Orijinal', `${c.cap} km/sa'te elektronik olarak keser.`], [1, 'Kaldırıldı', 'Motor ve hava ne kadar izin verirse.']] : [[0, 'Orijinal', c.bike ? 'Bu motorda elektronik sınır yok.' : 'Bu arabada elektronik sınır yok.']] },
 ];
 export function tuned(c, t0) {
   const t = { ...STOCK, ...t0 }, k = kind(c), [g0, g1] = GAIN[k][t.st], fu = c.ev ? 1 : (k === 'turbo' ? [1, 1.03, 1.1] : [1, 1.015, 1.04])[t.fuel], gp = g0 * fu, gt = g1 * fu, red = c.red + (t.rev && !c.ev ? 300 : 0), sup = k === 'na' && t.st === 3; let tq = c.tq.map(([r, n]) => [r, n * (gt + (gp - gt) * Math.min(1, r / c.red))]);

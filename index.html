@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Makas</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c1722'/%3E%3Cpath d='M7 27C7 15 25 17 25 5' stroke='%2393e2ff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b0d11'/%3E%3Cpath d='M7 27C7 15 25 17 25 5' stroke='%23ffffff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body data-state="load">
@@ -23,17 +23,16 @@
   </header>
 
   <section class="pane" data-pane="gar">
-    <div class="glass info">
-      <span id="sBrand"></span><h2 id="sName"></h2><ul id="sNums"></ul><p id="sSoul"></p><dl id="sBars"></dl>
-      <div id="paints" role="radiogroup" aria-label="Renk"></div>
+    <div class="info">
+      <span id="sBrand"></span><h2 id="sName"></h2><ul id="sNums"></ul><p id="sSoul"></p><dl id="sBars"></dl><div id="paints" role="radiogroup" aria-label="Renk"></div>
     </div>
-    <div class="glass ticket"><span id="tkMode"></span><b id="tkZone"></b><span id="tkWx"></span><button class="go" data-go>Yola çık <kbd class="g">☰</kbd></button></div>
-    <div class="glass rail"><div class="row"><div class="seg" id="kindS" role="group" aria-label="Araç türü"></div><div id="brandS" role="group" aria-label="Marka"></div></div><ul id="garL"></ul></div>
+    <div class="glass ticket"><div class="tkP"><img id="tkI" alt=""><div><span id="tkMode"></span><b id="tkZone"></b><span id="tkWx"></span></div></div><div class="tkB"><button class="go" data-go>Yola çık <kbd class="g">☰</kbd></button></div></div>
+    <div class="rail"><div class="row"><div class="seg" id="kindS" role="group" aria-label="Araç türü"></div><div id="brandS" role="group" aria-label="Marka"></div></div><ul id="garL"></ul></div>
   </section>
 
   <section class="pane" data-pane="mode">
-    <div class="glass col modes"><h2>Mod</h2><div id="gModes" role="group" aria-label="Oyun modu"></div></div>
-    <div class="glass col places"><h2>Harita</h2><div id="zonL"></div></div>
+    <div class="col modes"><h2>Mod</h2><div id="gModes" role="group" aria-label="Oyun modu"></div></div>
+    <div class="col places"><h2>Harita</h2><div id="zonL"></div></div>
     <div class="glass foot">
       <div><h3>Hava</h3><div id="wxS" role="group" aria-label="Hava"></div></div>
       <div><h3>Trafik</h3><div class="seg" id="trafS" role="group" aria-label="Trafik"></div></div>
@@ -47,7 +46,7 @@
   </section>
 
   <section class="pane" data-pane="set">
-    <nav class="glass col" id="setN" aria-label="Ayar bölümleri"></nav>
+    <nav id="setN" aria-label="Ayar bölümleri"></nav>
     <div class="glass col" id="setB"></div>
   </section>
 

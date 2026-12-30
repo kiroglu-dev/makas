@@ -1,5 +1,13 @@
 const S = 'https://sketchfab.com/3d-models/';
 export const CREDITS = [
+  ['Ducati Superleggera V4', 'fauziskecthfab', S + 'ducati-superlaggera-vr-4-2020-25f0b3f8ca754055a96dbbc09f41299b'],
+  ['Suzuki GSX-R 1000', 'Belzar Sirus', S + 'suzuki-gsx-r-1000-bd269daa31b542bb829e4c70e4bf31ba'],
+  ['Z1000 2014', 'e-restrepo1114', S + 'z1000-2014-70cecfa5568347428c5ad72e9a156be9'],
+  ['Ducati Panigale V4', 'ROY', S + 'ducati-panigale-v4-47f87e3d70f644289e34cbff91255d0c'],
+  ['Yamaha R1', 'ejsnowy', S + 'yamaha-r1-7b3343ad0c0f4cbe94238c734e1b731a'],
+  ['BMW RR 1000', 'lsalcedo', S + 'bmw-rr-1000-a182dd8acd07492f8f87bcc88637ddbb'],
+  ['Cbr600rr', 'Digital Sloppy', S + 'cbr600rr-c55de4b5e63847e188add3736aed58bf'],
+  ['Kawasaki zx10r', 'FREEZLER', S + 'kawasaki-zx10r-cdf6ae10048544d9b069f89fe5be245d'],
   ['BMW M4 Competition M Package', 'SRT Performance', S + 'bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b'],
   ['2020 BMW M5 Competition', 'mdobby26', S + '2020-bmw-m5-competition-6ef16e31bb474d53a4cbac6ec6c10a2f'],
   ['BMW M3 E30', 'Martin Trafas', S + 'free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422'],

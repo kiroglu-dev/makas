@@ -1,6 +1,6 @@
 # Makas
 
-Trafikte makas atma ve serbest sürüş oyunu. Windows bilgisayarlarda ve ASUS ROG Ally'de çalışır.
+Arabayla ve motosikletle trafikte makas atma ve serbest sürüş oyunu. Windows bilgisayarlarda ve ASUS ROG Ally'de çalışır.
 
 **[Makas.exe dosyasını indir](https://github.com/kiroglu-dev/makas/releases/latest/download/Makas.exe)**
 
@@ -8,11 +8,13 @@ Trafikte makas atma ve serbest sürüş oyunu. Windows bilgisayarlarda ve ASUS R
 
 | | |
 |---|---|
+| ![Motorla gün batımı](docs/motor.jpg) | ![Sürücünün gözünden](docs/gidon.jpg) |
 | ![Uludağ yolu](docs/uludag.jpg) | ![Osmangazi Köprüsü](docs/osmangazi.jpg) |
 
 ## Neler var
 
 - 25 araba: her birinin kendi motor, şanzıman, ses ve sürüş ayarı
+- 8 motosiklet: yatma, ön ve arka kaldırma, düşme, tulumlu sürücü, sürücünün gözünden kamera
 - 12 harita: İstanbul, Anadolu, Almanya otoyolları, karlı Uludağ yolu ve boş otopark
 - 6 mod: trafikte makas, iki dakika, bütün haritalarda serbest gezi, boş yol, kalkış, otoparkta gösteri
 - Hava seçimi: gündüz, gün batımı, gece, yağmur, kar
@@ -37,8 +39,8 @@ Oyun açılırken yeni sürüm varsa kendi indirir, doğrular, kurar ve yeniden 
 | ROG Ally / oyun kolu | Klavye | İş |
 |---|---|---|
 | RT, LT | W, S | Gaz, fren |
-| Sol çubuk | A, D | Direksiyon |
-| A | Boşluk | El freni |
+| Sol çubuk | A, D | Direksiyon, motorda yatma |
+| A | Boşluk | Arabada el freni, motorda ön kaldırma |
 | B, X | E, Q | Vites büyüt, küçült |
 | Sol çubuğa bas | G | Otomatik ya da elle vites |
 | Y | C | Kamera |

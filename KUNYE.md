@@ -6,6 +6,14 @@ Aşağıdaki modeller Sketchfab'da [CC BY 4.0](https://creativecommons.org/licen
 
 | Model | Yapan |
 |---|---|
+| [Ducati Superleggera V4](https://sketchfab.com/3d-models/ducati-superlaggera-vr-4-2020-25f0b3f8ca754055a96dbbc09f41299b) | fauziskecthfab |
+| [Suzuki GSX-R 1000](https://sketchfab.com/3d-models/suzuki-gsx-r-1000-bd269daa31b542bb829e4c70e4bf31ba) | Belzar Sirus |
+| [Z1000 2014](https://sketchfab.com/3d-models/z1000-2014-70cecfa5568347428c5ad72e9a156be9) | e-restrepo1114 |
+| [Ducati Panigale V4](https://sketchfab.com/3d-models/ducati-panigale-v4-47f87e3d70f644289e34cbff91255d0c) | ROY |
+| [Yamaha R1](https://sketchfab.com/3d-models/yamaha-r1-7b3343ad0c0f4cbe94238c734e1b731a) | ejsnowy |
+| [BMW RR 1000](https://sketchfab.com/3d-models/bmw-rr-1000-a182dd8acd07492f8f87bcc88637ddbb) | lsalcedo |
+| [Cbr600rr](https://sketchfab.com/3d-models/cbr600rr-c55de4b5e63847e188add3736aed58bf) | Digital Sloppy |
+| [Kawasaki zx10r](https://sketchfab.com/3d-models/kawasaki-zx10r-cdf6ae10048544d9b069f89fe5be245d) | FREEZLER |
 | [BMW M4 Competition M Package](https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b) | SRT Performance |
 | [2020 BMW M5 Competition](https://sketchfab.com/3d-models/2020-bmw-m5-competition-6ef16e31bb474d53a4cbac6ec6c10a2f) | mdobby26 |
 | [BMW M3 E30](https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422) | Martin Trafas |
