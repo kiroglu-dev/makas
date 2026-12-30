@@ -55,13 +55,3 @@ export const BMW = [
     feel: { yaw: 0.98, roll: 2.7, pitch: 1.6, hz: 1.85, slide: 1.12, shift: 0.13, jolt: 1, soul: 'Takım elbiseli yarış arabası. Beş litre V10, on gaz kelebeği, turbo yok: 5.000’in altında kibar, 8.250’ye kadar çığlık. SMG vitesi ensene vurur.' }, trim: { rim: [0x9a9da0, 0.24, 0.9], cal: 0x2a2c2f },
   },
 ];
-// Joins the showroom as soon as its body is in public/cars and meta.json (see cars.js)
-export const E90 = {
-    id: 'e90', brand: 'BMW', name: '316i', code: 'E90', year: 2006, hp: 116, nm: 150, drive: 'Arkadan itiş, düz vites', top: 201, z100: 10.8,
-    m: 1335, awd: 0, L: 2.76, wf: 0.5, h: 0.52, mu: 0.98, cd: 0.265, ie: 0.04, final: 3.38, gears: [4.32, 2.46, 1.66, 1.23, 1.0], idle: 750, red: 6500, turbo: 0,
-    tq: [[800, 108], [2000, 136], [3000, 145], [4300, 150], [5200, 146], [6000, 135.7], [6500, 118], [6800, 60]],
-    pipes: [[-0.52, 0.3, 2.26]],
-    snd: { cyl: 4, banks: 1, red: 6500, order: [0, 0, 0, 0], len: 3.4, uneq: 0.25, low: 0.34, tone: 0.72, bite: 0.6, rasp: 0.4, turbo: 0, pops: 0.12, intake: 0.24, ires: 205, mech: 0.13, gain: 0.8, modes: [[96, 1.2, 0.045], [182, 1.0, 0.032], [340, 0.7, 0.02], [620, 0.4, 0.012]] },
-    paints: [['Titan Gümüşü', '#8d9194'], ['Alpin Beyazı', '#e9eaea'], ['Monako Mavisi', '#12233f'], ['Safir Siyahı', '#07080b'], ['Barbera Kırmızısı', '#4a0a12'], ['Sparkling Grafit', '#3b3e42']], eye: [-0.36, 1.13, 0.05],
-    feel: { yaw: 1.0, roll: 3.6, pitch: 2.1, hz: 1.6, slide: 0.8, shift: 0.2, soul: 'Türkiye’nin 316’sı. 116 beygir, düz vites, arkadan itiş: güç az, denge kusursuz. Hızını koruyan kazanır.' }, trim: { rim: [0x9b9ea2, 0.26, 0.85], cal: 0x55585b },
-};

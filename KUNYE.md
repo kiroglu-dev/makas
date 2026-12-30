@@ -6,6 +6,15 @@ Aşağıdaki modeller Sketchfab'da [CC BY 4.0](https://creativecommons.org/licen
 
 | Model | Yapan |
 |---|---|
+| [Tofaş Doğan SLX](https://sketchfab.com/3d-models/0f69aa599ea249aaaab71fa3cc6c3d9d) | slaxiNator |
+| [BMW E34](https://sketchfab.com/3d-models/ffe1a3a1bcb34e0bb80f1aa41c9edb46) | Myedsu (jantlar: Lexyc16) |
+| [BMW M3 E30 Stance](https://sketchfab.com/3d-models/e622086e10a947739c3de39c51abacb2) | Myedsu |
+| [BMW E36](https://sketchfab.com/3d-models/20e97631ea1f40c5ac4d6afa974858d8) | Danik Semyvol |
+| [BMW M3 E90](https://sketchfab.com/3d-models/830629438af6443fa1a5006db1da1eaa) | SimonStrikesBack |
+| [Volkswagen Golf R32](https://sketchfab.com/3d-models/8171332b39be45e896a7fdf3c3e66354) | Nick Broad |
+| [Honda Civic Type R '98](https://sketchfab.com/3d-models/b9604dd71c6546ec842702682019492a) | tiedtke |
+| [Honda Civic 2016](https://sketchfab.com/3d-models/ff844e296f214e709c0d0691d031c68b) | Aldios |
+| [Renault 9 Broadway](https://sketchfab.com/3d-models/38c8effbb71a48c1b273b3d1c44a05c4) | ARDmation |
 | [Ducati Superleggera V4](https://sketchfab.com/3d-models/ducati-superlaggera-vr-4-2020-25f0b3f8ca754055a96dbbc09f41299b) | fauziskecthfab |
 | [Suzuki GSX-R 1000](https://sketchfab.com/3d-models/suzuki-gsx-r-1000-bd269daa31b542bb829e4c70e4bf31ba) | Belzar Sirus |
 | [Z1000 2014](https://sketchfab.com/3d-models/z1000-2014-70cecfa5568347428c5ad72e9a156be9) | e-restrepo1114 |

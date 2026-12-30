@@ -10,8 +10,9 @@ export const U = {
   uHor: { value: null }, uHorRot: { value: 0 }, uHorGain: { value: 1 }, uFog: { value: new THREE.Vector4(0.0008, 1.4, 0, 0) }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunFog: { value: new THREE.Color(0, 0, 0) },
   uHeadP: { value: new THREE.Vector3() }, uHeadD: { value: new THREE.Vector3(0, 0, -1) }, uHeadI: { value: 0 },
   uHeadB: { value: 0.5 }, tLive: { value: null }, uLive: { value: 0 }, uTime: { value: 0 }, uWet: { value: 0 }, uNight: { value: 0 }, uFlash: { value: 0 },
-  uTaa: { value: 0 }, uTaaF: { value: 0 }, uBias: { value: 0 }, tZ: { value: null }, uSnow: { value: 0 }, // smart upscaling: on/off, frame number, sharper textures to make up for the smaller picture
+  uTaa: { value: 0 }, uTaaF: { value: 0 }, uBias: { value: 0 }, tZ: { value: null }, uEnd: { value: 990 }, uSnow: { value: 0 }, // smart upscaling: on/off, frame number, sharper textures to make up for the smaller picture
 };
+export const SINK = 'float sinkAt(vec3 w){ vec2 r=w.xz-uPP.xz; return max(0.,w.y-uPP.y-22.)*smoothstep(uEnd-330.,uEnd-10.,length(r)*step(0.,dot(r,uPT))); }';
 export const LAMP_P = 36, TUN_P = 12;
 
 export const COMMON = /* glsl */`

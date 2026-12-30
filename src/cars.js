@@ -1,6 +1,7 @@
 // Player car data. Torque curves are [rpm, Nm]; awd = share of torque sent to the front axle.
 import { GARAGE, FEEL, TRIM } from './garage.js';
 import { BMW } from './bmw.js';
+import { TURKIYE } from './turkiye.js';
 import { BIKES } from './bikes.js';
 import META from './meta.json';
 export const CARS = [
@@ -60,12 +61,12 @@ export const CARS = [
     snd: { cyl: 4, banks: 1, red: 7300, order: [0, 0, 0, 0], len: 2.2, uneq: 0.4, low: 0.22, tone: 1.15, bite: 1.15, rasp: 0.75, turbo: 0, pops: 0.6, intake: 0.42, ires: 285, mech: 0.11, gain: 1.05, modes: [[128, 1.0, 0.034], [244, 1.1, 0.026], [452, 0.95, 0.017], [830, 0.7, 0.010], [1480, 0.45, 0.006]] },
     paints: [['Parlak Kırmızı', '#8d0a0d'], ['Elmas Siyahı', '#08090b'], ['Alpin Beyazı', '#ecebe5'], ['Macao Mavisi', '#132246'], ['Somon Gümüşü', '#9b8d85']], eye: [-0.34, 1.05, 0.15],
   },
-  ...GARAGE, ...BMW, ...BIKES.filter((b) => META.hero[b.id]),
+  ...GARAGE, ...BMW, ...TURKIYE, ...BIKES.filter((b) => META.hero[b.id]),
 ];
 // the sound engine turns exactly as far as the real one; big turbos cut slowly, high-revving engines cut fast
 for (const c of CARS) { c.snd.red = c.red; c.snd.lh ??= c.snd.pops === 0 ? 12 : c.turbo ? 17 : c.red > 8400 ? 26 : 20; c.feel ??= FEEL[c.id]; c.trim ??= TRIM[c.id] ?? {}; }
 // the showroom goes brand by brand, old cars first
 export const MAKER = (c) => (c.brand.startsWith('Mercedes') ? 'Mercedes' : c.brand);
-export const BRANDS = ['BMW', 'Mercedes', 'Audi', 'Porsche', 'Ferrari', 'Lamborghini', 'McLaren', 'Nissan', 'Mazda', 'Lexus', 'Chevrolet', 'Rolls-Royce', 'Honda', 'Yamaha', 'Kawasaki', 'Suzuki', 'Ducati'];
+export const BRANDS = ['Tofaş', 'Renault', 'BMW', 'Mercedes', 'Audi', 'Volkswagen', 'Porsche', 'Ferrari', 'Lamborghini', 'McLaren', 'Nissan', 'Mazda', 'Lexus', 'Chevrolet', 'Rolls-Royce', 'Honda', 'Yamaha', 'Kawasaki', 'Suzuki', 'Ducati'];
 CARS.sort((a, b) => BRANDS.indexOf(MAKER(a)) - BRANDS.indexOf(MAKER(b)) || a.year - b.year);
 export const carById = (id) => CARS.find((c) => c.id === id) ?? CARS[0];

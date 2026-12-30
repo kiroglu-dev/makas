@@ -13,7 +13,7 @@ Arabayla ve motosikletle trafikte makas atma ve serbest sürüş oyunu. Windows 
 
 ## Neler var
 
-- 25 araba: her birinin kendi motor, şanzıman, ses ve sürüş ayarı
+- 35 araba: her birinin kendi motor, şanzıman, ses ve sürüş ayarı
 - 8 motosiklet: yatma, ön ve arka kaldırma, düşme, tulumlu sürücü, sürücünün gözünden kamera
 - 12 harita: İstanbul, Anadolu, Almanya otoyolları, karlı Uludağ yolu ve boş otopark
 - Birlikte oynama: aynı ağda 4 kişiye kadar, oda kurma, ortak trafik, 5 mod

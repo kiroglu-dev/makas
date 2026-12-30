@@ -1,5 +1,14 @@
 const S = 'https://sketchfab.com/3d-models/';
 export const CREDITS = [
+  ["Tofaş Doğan SLX", 'slaxiNator', S + '0f69aa599ea249aaaab71fa3cc6c3d9d'],
+  ["BMW E34", 'Myedsu, Lexyc16', S + 'ffe1a3a1bcb34e0bb80f1aa41c9edb46'],
+  ["BMW M3 E30 Stance", 'Myedsu', S + 'e622086e10a947739c3de39c51abacb2'],
+  ["BMW E36", 'Danik Semyvol', S + '20e97631ea1f40c5ac4d6afa974858d8'],
+  ["BMW M3 E90", 'SimonStrikesBack', S + '830629438af6443fa1a5006db1da1eaa'],
+  ["Volkswagen Golf R32", 'Nick Broad', S + '8171332b39be45e896a7fdf3c3e66354'],
+  ["Honda Civic Type R '98", 'tiedtke', S + 'b9604dd71c6546ec842702682019492a'],
+  ["Honda Civic 2016", 'Aldios', S + 'ff844e296f214e709c0d0691d031c68b'],
+  ["Renault 9 Broadway", 'ARDmation', S + '38c8effbb71a48c1b273b3d1c44a05c4'],
   ['Ducati Superleggera V4', 'fauziskecthfab', S + 'ducati-superlaggera-vr-4-2020-25f0b3f8ca754055a96dbbc09f41299b'],
   ['Suzuki GSX-R 1000', 'Belzar Sirus', S + 'suzuki-gsx-r-1000-bd269daa31b542bb829e4c70e4bf31ba'],
   ['Z1000 2014', 'e-restrepo1114', S + 'z1000-2014-70cecfa5568347428c5ad72e9a156be9'],
