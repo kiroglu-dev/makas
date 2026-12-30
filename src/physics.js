@@ -24,7 +24,7 @@ export class CarPhysics {
   }
   reset(s = 0, d = 0, v = 0) {
     Object.assign(this, { s, d, psi: 0, vx: v, vy: 0, r: 0, wf: v / this.R, wr: v / this.R, gear: 1, rpm: this.spec.idle, boost: 0, shiftT: 0, shiftCd: 0, thr: 0, brk: 0, steer: 0, delta: 0,
-      pitch: 0, pitchV: 0, roll: 0, rollV: 0, ax: 0, ay: 0, slipR: 0, slipF: 0, kapR: 0, skid: 0, beta: 0, kick: 0, liftT: 9, tcOff: 0, tc: false, Fyr: 0, limiter: 0, load: 0, popReq: 0, justShift: 0, drift: 0, time: 0, prevIn: 0, loose: 0, over: 0, arm: 0, FyrS: 0, looseDir: 0, looseEv: 0, deny: 0, bend: 0, hold: 0, swingT: 9, swing: 0, rev: false, revT: 0, abs: false, laneOn: 0, lc: false, lcT: 0 });
+      pitch: 0, pitchV: 0, roll: 0, rollV: 0, ax: 0, ay: 0, slipR: 0, slipF: 0, kapR: 0, skid: 0, beta: 0, kick: 0, liftT: 9, tcOff: 0, tc: false, Fyr: 0, limiter: 0, load: 0, popReq: 0, justShift: 0, drift: 0, time: 0, prevIn: 0, loose: 0, over: 0, arm: 0, FyrS: 0, looseDir: 0, looseEv: 0, deny: 0, manT: 0, downT: 0, revd: false, bend: 0, hold: 0, swingT: 9, swing: 0, rev: false, revT: 0, abs: false, laneOn: 0, lc: false, lcT: 0 });
     const sp = this.spec; while (this.gear < sp.gears.length && this.rpmAt(this.gear, v) > sp.red * 0.62) this.gear++;
   }
   rpmAt(g, v) { return (v / this.R) * this.spec.gears[g - 1] * this.spec.final * 9.549; }
@@ -46,8 +46,9 @@ export class CarPhysics {
     // launch control: both pedals at a standstill hold the revs and fill the turbo, letting go of the brake sends the car off
     { const on = !!sp.lc && !this.rev && Math.abs(this.vx) < 1.2 && inp.brake > 0.5 && inp.throttle > 0.5; if (on) { this.lc = true; this.gear = 1; this.rev = false; } else if (this.lc) { this.lc = false; if (inp.throttle > 0.5 && inp.brake < 0.5) this.lcT = 4; } this.lcT = inp.throttle > 0.8 && inp.brake < 0.1 ? Math.max(0, this.lcT - dt) : 0; }
     // "bas-cek": lifting and stamping the throttle again shocks the driveline and unloads the rear tyres
-    if (inp.throttle < 0.3) { if (this.prevIn >= 0.3 && this.rpm > sp.red * 0.45) this.popReq = 1; this.liftT = 0; } else {
-      if (this.prevIn < 0.3 && this.liftT < 0.9 && this.vx > 9 && this.assist !== ASSIST.FULL) { this.kick = 0.42; this.tcOff = 1.5; this.arm = 0.7; }
+    // only a real stamp counts: a trigger that hovers half way must not shake the car
+    if (inp.throttle > 0.55) this.revd = true; if (inp.throttle < 0.3) { if (this.revd && this.rpm > sp.red * 0.45) this.popReq = 1; this.revd = false; if (this.liftT !== 9) this.liftT = 0; } else {
+      if (this.liftT === 9) this.liftT = 1; if (this.prevIn < 0.7 && inp.throttle >= 0.7 && this.liftT < 0.16 && this.vx > 9 && this.assist !== ASSIST.FULL) { this.kick = 0.42; this.tcOff = 1.5; this.arm = 0.7; }
       this.liftT += dt;
     }
     if (inp.throttle < 0.3) this.liftSince = (this.liftSince ?? 0) + dt; else this.liftSince = 0;
@@ -68,19 +69,21 @@ export class CarPhysics {
     if (this.over > 0.95 && this.loose < 0.3) { this.over = 0; this.loose = off || wet ? 0.85 : 0.66; this.looseDir = dir; this.looseEv = 2; this.tcOff = 0.9; }
     this.loose = Math.max(0, this.loose - (keep ? 0 : dt * (off ? 2.4 : inp.throttle < 0.4 ? 1.7 : 0.72)));
     if (this.loose > 0 && Math.abs(inp.steer) > 0.2 && Math.sign(inp.steer) !== this.looseDir) { this.looseDir = -this.looseDir; if (!off) this.loose *= 0.93; }
-    this.thr += clamp(inp.throttle - this.thr, -dt * 9, dt * (this.kick > 0 ? 14 : md.thr * (sp.gas || 1))); this.brk += clamp(inp.brake - this.brk, -dt * 9, dt * 6);
+    this.thr += clamp(inp.throttle - this.thr, -dt * 9, dt * (this.kick > 0 ? 14 : inp.ana ? Math.max(12, md.thr * 2) : md.thr * (sp.gas || 1))); this.brk += clamp(inp.brake - this.brk, -dt * 9, dt * 6);
     // hands on the wheel: turning in takes time, more of it at speed; the wheel runs back by itself
     const fast = clamp(this.vx / 70, 0, 1), rate = Math.sign(inp.steer) !== Math.sign(this.steer) || Math.abs(inp.steer) < Math.abs(this.steer) ? 13 : (9.5 - 2 * fast) * F.yaw * md.steer; this.steer += clamp(inp.steer - this.steer, -dt * rate, dt * rate);
     this.boost += ((this.lc ? 1 : this.thr > 0.2 && this.rpm > 1500 ? this.thr : sp.als && this.rpm > sp.red * 0.35 ? 0.85 : 0) - this.boost) * Math.min(1, dt / (sp.turbo || 0.05) * (this.thr > this.boost ? 1 : 2.2));
     // gearbox
     this.shiftT = Math.max(0, this.shiftT - dt); this.shiftCd = Math.max(0, this.shiftCd - dt);
     const N = sp.gears.length, shift = F.shift * md.shift; let want = 0;
-    if (this.rev) { this.gear = 1; } else if (this.auto) {
+    // the automatic lets the driver change gear and takes over again a few seconds later
+    if (inp.up || inp.down) this.manT = 5; this.manT = Math.max(0, this.manT - dt); this.downT = inp.up ? 0 : inp.down ? 0.45 : Math.max(0, this.downT - dt); const self = this.auto && this.manT <= 0, low = this.gear > 1 && this.shiftT <= 0 && this.rpmAt(this.gear, Math.max(0, this.vx)) < sp.idle * 1.15;
+    if (this.rev) { this.gear = 1; } else if (self) {
       const road = this.rpmAt(this.gear, Math.max(0, this.vx)), upAt = sp.red * (md.up[0] + md.up[1] * Math.max(this.thr, this.boost * 0.9));
       if (this.shiftCd <= 0 && this.gear < N && (road > upAt || (this.limiter > 0.35 && this.kick <= 0 && road > sp.red * 0.72))) want = 1;
       else if (this.shiftCd <= 0 && this.gear > 1) { const lo = this.rpmAt(this.gear - 1, this.vx); if (lo < sp.red * (0.3 + 0.52 * this.thr + 0.3 * this.brk)) want = -1; }
-    } else if (inp.up) want = 1; else if (inp.down) want = -1;
-    if (want > 0 && this.gear < N) { this.gear++; this.shiftT = shift; this.shiftCd = 0.34 + shift; this.justShift = 1; } else if (want < 0 && this.gear > 1 && this.rpmAt(this.gear - 1, this.vx) < sp.red * 1.02) { this.gear--; this.shiftT = shift * 0.85; this.shiftCd = 0.14 + shift; this.justShift = -1; } else if (want < 0 && this.gear > 1 && !this.auto) this.deny = 1;
+    } else if (inp.up) want = 1; else if (this.downT > 0) want = -1; else if (low) want = -1; else if (this.auto && this.limiter > 0.5 && this.shiftCd <= 0) want = 1;
+    if (want > 0 && this.gear < N) { this.gear++; this.shiftT = shift; this.shiftCd = 0.34 + shift; this.justShift = 1; } else if (want < 0 && this.gear > 1 && this.rpmAt(this.gear - 1, this.vx) < sp.red * 1.02) { this.gear--; this.shiftT = shift * 0.85; this.shiftCd = 0.14 + shift; this.justShift = -1; this.downT = 0; } else if (want < 0 && this.gear > 1 && !self && inp.down) this.deny = 1;
   }
   sub(h, inp, env) {
     const sp = this.spec, { a, b, R } = this, m = sp.m, L = sp.L, v = Math.max(this.vx, 0), va = Math.max(Math.abs(this.vx), 3);

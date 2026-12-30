@@ -24,7 +24,7 @@ Trafikte makas atma ve serbest sürüş oyunu. Windows bilgisayarlarda ve ASUS R
 1. Ally'de Edge'i aç, yukarıdaki bağlantıdan `Makas.exe` dosyasını indir.
 2. Dosyayı kalıcı bir klasöre taşı, örneğin `Belgeler\Makas`. Kurulum yok, tek dosya.
 3. Çift tıkla. Dosya imzalı olmadığı için Windows ilk açılışta uyarı gösterebilir: **Ek bilgi**, sonra **Yine de çalıştır**.
-4. Armoury Crate'te kumanda modunu **Gamepad** yap.
+4. Armoury Crate'te kumanda modunu **Gamepad** yap. Masaüstü modunda tetikler fare tuşu gibi çalışır. Ayarlar → Kontroller bölümü bastığın tuşları canlı gösterir.
 
 Oyun Microsoft Edge ile kendi penceresinde açılır. İnternet gerektirmez.
 
@@ -39,10 +39,11 @@ Oyun açılırken yeni sürüm varsa kendi indirir, doğrular, kurar ve yeniden 
 | RT, LT | W, S | Gaz, fren |
 | Sol çubuk | A, D | Direksiyon |
 | A | Boşluk | El freni |
-| RB, LB | E, Q | Vites büyüt, küçült |
+| B, X | E, Q | Vites büyüt, küçült |
+| Sol çubuğa bas | G | Otomatik ya da elle vites |
 | Y | C | Kamera |
-| X | F | Selektör |
-| B | H | Korna |
+| LB | F | Selektör |
+| RB | H | Korna |
 | Sağ çubuk | | Etrafa bak, basınca arkaya bak |
 | ▲ | Y | Havayı değiştir |
 | ◀ | V | Sürüş modu |
